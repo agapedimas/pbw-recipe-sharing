@@ -1,0 +1,10 @@
+<html th:fragment="layout(content)">
+    <head th:replace="~{fragments/head :: head}"></head>
+    <body>
+        <nav th:replace="~{fragments/sidebar :: sidebar}"></nav>
+        <main>
+            <th:block th:replace="${content}"></th:block>
+        </main>
+        <script src="/js/sidebar.js"></script>
+    </body>
+</html>

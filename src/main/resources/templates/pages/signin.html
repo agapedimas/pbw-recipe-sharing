@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html th:replace="~{auth :: auth(~{::content})}">
+
+<th:block th:fragment="content">
+    <div class="panel">
+        <input type="text" placeholder="Username">
+        <input type="text" placeholder="Password">
+        <button>Sign in</button>
+        <button>Sign up</button>
+    </div>
+</th:block>
+
+</html>

@@ -1,7 +1,7 @@
 package com.mahasigma.recipe.account;
 
 import lombok.AllArgsConstructor;
-import lombok.NoArgConstructor;
+import lombok.NoArgsConstructor;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Email;
 
 @Data
 @AllArgsConstructor
-@NoArgConstructor
+@NoArgsConstructor
 public class Account {
     // @NotNull(message = "Id cannot be null")
     private int id;

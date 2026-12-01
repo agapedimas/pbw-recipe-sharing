@@ -3,7 +3,7 @@
     src: url("../fonts/segoeui.ttf") format("truetype");
     font-style: normal;
     font-weight: 400;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -11,7 +11,7 @@
     src: url("../fonts/segoeui_light.ttf") format("truetype");
     font-style: normal;
     font-weight: 300;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -19,7 +19,7 @@
     src: url("../fonts/segoeui_semilight.ttf") format("truetype");
     font-style: normal;
     font-weight: 350;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -27,7 +27,7 @@
     src: url("../fonts/segoeui_semibold.ttf") format("truetype");
     font-style: normal;
     font-weight: 600;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -35,7 +35,7 @@
     src: url("../fonts/segoeui_bold.ttf") format("truetype");
     font-style: normal;
     font-weight: 700;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -43,7 +43,7 @@
     src: url("../fonts/segoeui_black.ttf") format("truetype");
     font-style: normal;
     font-weight: 900;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -51,7 +51,7 @@
     src: url("../fonts/segoeui_italic.ttf") format("truetype");
     font-style: italic;
     font-weight: 400;
-    font-display: swap;
+    font-display: block;
 }
 
 @font-face {
@@ -64,7 +64,7 @@
 
 :root {
     --font-primary: "Segoe UI", sans-serif;
-    --font-icon: "Segoe MDL2 Assets", sans-serif;
+    --font-icon: "Segoe MDL2 Assets";
 }
 
 body {

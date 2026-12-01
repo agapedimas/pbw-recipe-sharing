@@ -1,0 +1,79 @@
+nav {
+    display: grid;
+    grid-template-areas: 
+        "branding"
+        "search"
+        "main-list"
+        "separator-1"
+        "category-list"
+        "separator-2"
+        "footer-list";
+    grid-auto-rows: 
+        max-content 
+        max-content 
+        max-content 
+        auto 
+        max-content;
+    background-color: var(--dark-blur);
+    backdrop-filter: var(--filter-blur);
+    height: 100vh;
+}
+    nav .branding {
+        display: grid;
+        margin: var(--padding-small);
+    }
+        nav .branding img {
+            height: 1.2em;
+        }
+    nav input {
+        margin: 0 var(--padding-small) 15px;
+    }
+    nav li {
+        display: grid;
+        font-size: 0.9em;
+        align-content: start;
+        overflow: auto;
+    }
+        nav li .title {
+            padding: var(--padding-small) var(--padding-small) 10px;
+            font-size: 0.9em;
+            font-weight: 700;
+            color: var(--text-description);
+        }
+        nav li a {
+            position: relative;
+            display: grid;
+            grid-auto-flow: column;
+            gap: 1em;
+            align-items: center;
+            transition: var(--animation-back) transform;
+            padding: 13px var(--padding-small);
+            cursor: default;
+            text-decoration: none;
+            color: var(--text);
+        }
+        nav li a:has(.icon) {
+            grid-auto-columns: 2ch auto;
+        }
+            nav li a .icon {
+                font-size: 1.15em;
+            }
+        nav li a:hover {
+            background-color: var(--overlay);
+        }
+        nav li a:active {
+            background-color: var(--overlay-active);
+            transform: scale(0.95);
+            transition: var(--animation) transform;
+        }
+            nav li a.active::before {
+                content: "";
+                position: absolute;
+                display: block;
+                top: 50%;
+                left: 0;
+                width: 5px;
+                height: 1.5em;
+                background-color: var(--accent);
+                transform: translateY(-50%);
+            }

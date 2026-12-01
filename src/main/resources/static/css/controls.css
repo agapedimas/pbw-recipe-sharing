@@ -1,0 +1,52 @@
+input, textarea {
+    outline: 0;
+    background: rgba(255,255,255,0.3);
+    color: var(--text);
+    border: 2px solid rgba(0,0,0,0.2);
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
+    padding: 0.3em 0.5em;
+}
+input:hover, textarea:hover{ 
+    border: 2px solid rgba(0,0,0,0.4);
+}
+input:focus, input:focus:hover, 
+textarea:focus, textarea:focus:hover {
+    border: 2px solid var(--accent);
+    background: white;
+    color: black;
+}
+input[disabled], textarea[disabled], .input[disabled] {
+    background: rgba(0,0,0,0.2);
+    color: #777;
+    border: 2px solid transparent !important;
+}
+
+button {
+    --scale: 0.95;
+    outline: 0;
+    background: rgba(0,0,0,0.2);
+    border: 2px solid transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: inherit;
+    padding: 6px 8px;
+    min-width: 100px;
+    transition: var(--animation-back) transform;
+}
+button:hover { 
+    border: 2px solid rgba(0,0,0,0.2);
+}
+button:active { 
+    background: rgba(0,0,0,0.4);
+    border: 2px solid transparent;
+    transform: scale(var(--scale));
+    transition: var(--animation) transform;
+}
+button:focus-visible {
+    outline: 2px solid var(--text);
+}
+button[disabled] {
+    color: #777;
+    border: 2px solid transparent !important;
+}

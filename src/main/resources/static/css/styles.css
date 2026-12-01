@@ -1,6 +1,58 @@
-@import url("./fonts.css");
+:root {
+    background: var(--darkest);
+    color: var(--text);
+    
+    user-select: none;
+    -webkit-user-select: none;
+
+    --dark: #E6E6E6;
+    --darker: #CCCCCC;
+    --darkest: #FFFFFF;
+    --darkest2: #FAFAFA;
+
+    --dark-blur: #E6E6E6B3;
+    --darker-blur: #CCCCCCB3;
+    --darkest-blur: #FFFFFFB3;
+    --darkest2-blur: #FAFAFAB3;
+    
+    --accent:#164ea2;
+    --accent-lighter:#1a5ec2;
+    --accent-darker: #123e81;
+    --text: #000000;
+    --text-accent: white;
+    --text-description: #00000070;
+
+    --overlay: rgba(0, 0, 0, 0.1);
+    --overlay-active: rgba(0, 0, 0, 0.2);
+
+    --notice: red;
+    --filter-blur: blur(10px);
+    --filter-shadow: 0 10px 30px -10px rgba(0,0,0,0.35);
+	--animation: 0.4s var(--key-animation);
+	--animation-back: 0.3s ease-in;
+	--key-animation: cubic-bezier(0.3, 0.8, 0, 1);
+}
+
+* {
+    box-sizing: border-box;
+}
 
 body {
-    font-family: "Segoe UI", sans-serif;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 320px auto;
+    font-family: var(--font-primary);
     font-weight: 400;
+    color: var(--text);
+    background-color: var(--darkest);
+    margin: 0;
+    --padding: 30px;
+    --padding-small: 20px;
+    --header-height: 60px;
+    height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 200;
+    margin: 0;
 }
