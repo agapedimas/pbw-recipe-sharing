@@ -3,6 +3,7 @@ package com.mahasigma.recipe.category;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -107,5 +108,40 @@ public class CategoryRepository {
         return res;
     }
 
-    
+    // Fungsi gabungan search, filter, paginasi
+    public List<Category> findCategories(String keyword, boolean ascending, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+
+        String sql = "SELECT id, name, description\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)\n" +
+                    "ORDER BY name " + (ascending ? "ASC" : "DESC") + "\n" + "LIMIT(?) OFFSET(?)";
+
+        List<Category> list = jdbcTemplate.query(
+            sql,
+            this::mapRowToCategory,
+            "%" + keyword + "%",
+            pageSize,
+            offset
+        );
+
+        return list;
+    }
+
+    public int countCategories(String keyword) {
+        String sql = "SELECT COUNT(*)\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)";
+
+        int res = jdbcTemplate.queryForObject(sql, Integer.class, "%" + keyword + "%");
+
+        return res;
+    }
+
+    // Konsep: map biar tiap row itu nanti kategori + jumlah resep yang pake kategori ini
+    public List<Map<String, Object>> getCategoryStatistics() {
+        String sql = "SELECT c.id, c.name, COUNT(rc.recipe_id) AS recipe_count\n" + "FROM category c\n" + 
+                     "LEFT JOIN recipe_category rc ON rc.category_id = c.id\n" + "GROUP BY c.id, c.name\n" +
+                     "ORDER BY recipe_count DESC, c.name ASC";
+
+        List<Map<String, Object>> list = jdbcTemplate.queryForList(sql);
+
+        return list;
+    }
 }
