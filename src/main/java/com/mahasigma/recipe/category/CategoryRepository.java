@@ -62,4 +62,50 @@ public class CategoryRepository {
 
         return res;
     }
+
+    public List<Category> searchByName(String keyword) {
+        String sql = "SELECT id, name, description\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)\n" + "ORDER BY name ASC";
+
+        // Parameter tambahan, artinya cari kategori yang mengandung kata keyword
+        List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory,"%" + keyword + "%");
+
+        return list;
+    }
+
+    // boolean agar tau mau di sort naik atau turun
+    public List<Category> findAllSorted(boolean ascending) {
+        String sql = "SELECT id, name, description\n" + "FROM category\n" + "ORDER BY name " + (ascending ? "ASC" : "DESC");
+
+        List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory);
+
+        return list;
+    }
+
+    public List<Category> findAllPaginated(int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+
+        String sql = "SELECT id, name, description\n" + "FROM category\n" + "ORDER BY name ASC\n" + "LIMIT(?)\n" + "OFFSET(?)";
+
+        List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory,pageSize,offset);
+
+        return list;
+    }
+
+    public int count() {
+        String sql = "SELECT COUNT(*) FROM category";
+
+        int res = jdbcTemplate.queryForObject(sql, Integer.class);
+
+        return res;
+    }
+
+    public int countByName(String keyword) {
+        String sql = "SELECT COUNT(*)\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)";
+
+        int res = jdbcTemplate.queryForObject(sql, Integer.class, "%" + keyword + "%");
+
+        return res;
+    }
+
+    
 }
