@@ -26,7 +26,7 @@ public class CategoryRepository {
         return list;
     }
 
-    private Category mapRowToCategory(ResultSet rs, int rowNum) throws SQLException {
+    public Category mapRowToCategory(ResultSet rs, int rowNum) throws SQLException {
         return new Category(
             rs.getInt("id"),
             rs.getString("name"),
