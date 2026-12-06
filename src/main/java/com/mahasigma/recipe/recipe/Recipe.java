@@ -13,8 +13,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor 
 @NoArgsConstructor 
 public class Recipe {
-
+    private int id;
     private String judul;
+
+    //maksimal deskripsi adalah 100 kata 
     @Size (max = 100)
     private String deskripsi ; 
     private String [] instruksi;
