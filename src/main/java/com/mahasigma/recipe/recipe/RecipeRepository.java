@@ -36,6 +36,7 @@ public  class RecipeRepository {
         recipe.setJudul(rs.getString("judul"));
         recipe.setDeskripsi(rs.getString("deskripsi"));
         recipe.setInstruksi(instruksi);
+        recipe.setGambar(rs.getBytes("gambar"));
 
         return  recipe;
     
@@ -64,8 +65,8 @@ public  class RecipeRepository {
     }
 
     public List <Recipe> findAll(){
-        String sql = "SELECT id , judul , deskripsi , instruksi \n"+
-                     "From recipe \n"+
+        String sql = "SELECT id, judul, deskripsi, instruksi, gambar \n" +
+                     "FROM recipe \n" +
                      "ORDER BY id DESC";
         //mengambil semua data resep
         List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe);
@@ -79,7 +80,7 @@ public  class RecipeRepository {
     }
 
     public Recipe findById(Integer id){
-        String sql = "SELECT id , judul , deskripsi , instruksi \n"+
+        String sql = "SELECT id, judul, deskripsi, instruksi, gambar \n" +
                      "FROM  recipe \n"+
                      "WHERE id = ?";
 
@@ -98,8 +99,8 @@ public  class RecipeRepository {
 
     //mengembalikan int bukan boolean karena template jdbc standarnya int
     public int insert(Recipe recipe) {
-        String sql = "INSERT INTO recipe (judul, deskripsi, instruksi)\n" +
-                     "VALUES (?, ?, ?)\n" +
+        String sql = "INSERT INTO recipe (judul, deskripsi, instruksi, gambar)\n" +
+                     "VALUES (?, ?, ?, ?)\n" +
                      "RETURNING id";
 
 
@@ -109,7 +110,8 @@ public  class RecipeRepository {
             Integer.class,
             recipe.getJudul(),
             recipe.getDeskripsi(),
-            recipe.getInstruksi()
+            recipe.getInstruksi(),
+            recipe.getGambar()
         );
 
         //kalau berhasil
@@ -124,15 +126,15 @@ public  class RecipeRepository {
 
     public int update (Recipe recipe ){
         String sql = "UPDATE recipe \n"+
-                     "SET judul = ?, deskripsi = ?, instruksi = ? \n"+
+                     "SET judul = ?, deskripsi = ?, instruksi = ?, gambar = ? \n"+
                      "WHERE id = ?";
         
         //mengembalikan berapa row yang terganti
-        int affected = jdbcTemplate.update
-                        (sql,recipe.
-                        getJudul(),
+        int affected = jdbcTemplate.update(sql,
+                        recipe.getJudul(),
                         recipe.getDeskripsi(),
                         recipe.getInstruksi(),
+                        recipe.getGambar(),
                         recipe.getId());
         
         //menghapus seluruh kategori yang menempel dengan id resep tersebut
@@ -157,9 +159,9 @@ public  class RecipeRepository {
     }
 
     public List<Recipe> searchByJudul(String keyword) {
-        String sql = "SELECT id, judul, deskripsi, instruksi\n" +
-                     "FROM recipe\n" +
-                     "WHERE LOWER(judul) LIKE LOWER(?)\n" +
+        String sql = "SELECT id, judul, deskripsi, instruksi, gambar \n" +
+                     "FROM recipe \n" +
+                     "WHERE LOWER(judul) LIKE LOWER(?) \n" +
                      "ORDER BY judul ASC";
 
         //mengembalikan seluruh resep yang memiliki keyword tersebut

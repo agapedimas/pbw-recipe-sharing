@@ -1,6 +1,8 @@
 package com.mahasigma.recipe.recipe;
 
 import com.mahasigma.recipe.category.Category;
+
+import java.util.Base64;
 import java.util.List;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -21,4 +23,13 @@ public class Recipe {
     private String deskripsi ; 
     private String [] instruksi;
     private List<Category> kategori;
+    private byte[] gambar; 
+
+    // Mengubah byte[] menjadi teks Base64 agar bisa langsung dibaca tag <img> di HTML
+    public String getGambarBase64() {
+        if (this.gambar != null && this.gambar.length > 0) {
+            return Base64.getEncoder().encodeToString(this.gambar);
+        }
+        return null;
+    }
 }
