@@ -22,10 +22,11 @@ public class CategoryController {
     private void addCategoryData(Model model, String keyword, boolean ascending, int page) {
         int pageSize = 5;
         int totalCategories = categoryRepository.countCategories(keyword);
-        int totalPages = (int) Math.ceil(
-                (double) totalCategories / pageSize);
+        int totalPages = (int) Math.ceil((double) totalCategories / pageSize);
 
         if (totalPages < 1) {
+            page = 1;
+        } else if (page < 1) {
             page = 1;
         } else if (page > totalPages) {
             page = totalPages;
@@ -57,8 +58,9 @@ public class CategoryController {
     }
 
     @PostMapping("/category")
-    public String createCategory(@Valid @ModelAttribute("category") Category category, BindingResult bindingResult,
-            Model model) {
+    public String createCategory(@Valid @ModelAttribute("category") Category category, 
+                                 BindingResult bindingResult,
+                                 Model model) {
 
         if (!bindingResult.hasErrors() && categoryRepository.existsByName(category.getName())) {
             bindingResult.rejectValue("name", "duplicate", "Category name already exists");
