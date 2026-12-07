@@ -39,6 +39,8 @@
 
         </form>
 
+        
+
         <table>
 
             <tr>
@@ -77,7 +79,7 @@
 
             <span th:each="number : ${#numbers.sequence(1, totalPages)}">
                 
-                <a th:if="${number != currentPage}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${number}}" th:text="${number}"></a>
+                <a th:if="${number != currentPage}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${number})}" th:text="${number}"></a>
 
                 <strong th:if="${number == currentPage}" th:text="${number}"></strong>
 
