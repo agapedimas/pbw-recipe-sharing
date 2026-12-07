@@ -42,6 +42,10 @@ public class CategoryController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalCategories", totalCategories);
+        model.addAttribute(
+            "categoryStatistics",
+            categoryRepository.getCategoryStatistics()
+        );
     }
 
     @GetMapping("/category")
