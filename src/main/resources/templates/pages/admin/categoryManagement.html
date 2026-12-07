@@ -1,10 +1,7 @@
 <!DOCTYPE html>
-<html>
-    <head>
+<html th:replace="~{layout :: layout(~{::content})}">
 
-    </head>
-
-    <body>
+    <th:block th:fragment="content">
 
         <form th:action="@{/category}" th:object="${category}" method="post">
 
@@ -67,5 +64,29 @@
 
         </table>
 
-    </body>
+        <div th:if="${totalPages > 0}">
+
+            <span>
+                Page <span th:text="${currentPage}"></span>
+                of <span th:text="${totalPages}"></span>
+            </span>
+
+            <a th:if="${currentPage > 1}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${currentPage - 1})}">
+                Previous
+            </a>
+
+            <span th:each="number : ${#numbers.sequence(1, totalPages)}">
+                
+                <a th:if="${number != currentPage}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${number}}" th:text="${number}"></a>
+
+                <strong th:if="${number == currentPage}" th:text="${number}"></strong>
+
+            </span>
+
+            <a th:if="${currentPage < totalPages}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${currentPage + 1})}">
+                Next
+            </a>
+        </div>
+
+    </th:block>
 </html>
