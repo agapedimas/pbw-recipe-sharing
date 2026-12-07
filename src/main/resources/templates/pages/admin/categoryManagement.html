@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+    <head>
+
+    </head>
+
+    <body>
+
+        <form th:action="@{/category}" th:object="${category}" method="post">
+
+            <label>Name</label>
+            <input type="text" th:field="*{name}" required>
+
+            <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}"> </p>
+
+            <label>Description</label>
+            <textarea th:field="*{description}"></textarea>
+
+            <button type="submit">Add Category</button>
+    
+        </form>
+
+        <form th:action="@{/category}" method="get">
+
+            <label>Search Category</label>
+            <input type="text" name="keyword" th:value="${keyword}">
+
+            <label>Sort By Name</label>
+            <select name="ascending">
+
+                <option value="true" th:selected="${ascending == true}">
+                    A - Z
+                </option>
+
+                <option value="false" th:selected="${ascending == false}">
+                    Z - A
+                </option>
+
+            </select>
+
+            <button type="submit">Apply</button>
+
+        </form>
+
+        <table>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Action</th>
+
+            </tr>
+
+            <tr th:each="category : ${categories}">
+
+                <td th:text="${category.id}"></td>
+                <td th:text="${category.name}"></td>
+
+                <td>
+                    <form th:action="@{/category/delete/{id}(id=${category.id})}" method="post">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+
+            </tr>
+
+        </table>
+
+    </body>
+</html>

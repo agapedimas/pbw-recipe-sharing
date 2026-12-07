@@ -60,7 +60,7 @@ public class CategoryRepository {
         String sql = "SELECT EXISTS (\n" + "SELECT 1\n" + "FROM category\n" + "WHERE LOWER(name) = LOWER(?)\n" + ")";
 
         // return type yang diharapkan boolean, maka Boolean.class
-        boolean res = jdbcTemplate.queryForObject(sql, Boolean.class, name);
+        boolean res = jdbcTemplate.queryForObject(sql,Boolean.class, name);
 
         return res;
     }
