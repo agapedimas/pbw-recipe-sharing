@@ -30,13 +30,13 @@ public class Account {
     @NotBlank(message = "Email is required")
     private String email;
 
-    @NotBlank (message = "Phone number is required")
+    @NotBlank(message = "Phone number is required")
     private String phone;
-    
+
     private String bio;
-    
+
     private byte[] picture;
 
-    @NotNull (message = "Cannot be null")
+    @NotNull(message = "Cannot be null")
     private String role;
 }
