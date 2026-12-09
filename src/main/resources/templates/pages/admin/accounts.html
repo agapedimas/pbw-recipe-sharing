@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <h1>Account management</h1>
+    <form th:action="@{/admin/accounts}" method="get">
+        <label for="keyword">Search username or name</label>
+        <input id="keyword" type="search" name="keyword" th:value="${keyword}">
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy" name="sortBy">
+            <option value="username" th:selected="${sortBy == 'username'}">Username</option>
+            <option value="name" th:selected="${sortBy == 'name'}">Full name</option>
+        </select>
+        <select name="ascending">
+            <option value="true" th:selected="${ascending}">Ascending</option>
+            <option value="false" th:selected="${!ascending}">Descending</option>
+        </select>
+        <button type="submit">Apply</button>
+    </form>
+    <table>
+        <thead><tr><th>Username</th><th>Full name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+        <tbody>
+            <tr th:each="account : ${accounts}">
+                <td th:text="${account.username}"></td>
+                <td th:text="${account.name}"></td>
+                <td th:text="${account.email}"></td>
+                <td th:text="${account.role}"></td>
+                <td><form th:action="@{/admin/accounts/{id}/delete(id=${account.id})}" method="post"><button type="submit">Delete</button></form></td>
+            </tr>
+        </tbody>
+    </table>
+    <div th:if="${totalPages > 1}" class="pagination" aria-label="Account pages">
+        <a th:if="${currentPage > 1}" th:href="@{/admin/accounts(keyword=${keyword}, sortBy=${sortBy}, ascending=${ascending}, page=${currentPage - 1})}">Previous</a>
+        <span th:text="|Page ${currentPage} of ${totalPages}|">Page</span>
+        <a th:if="${currentPage < totalPages}" th:href="@{/admin/accounts(keyword=${keyword}, sortBy=${sortBy}, ascending=${ascending}, page=${currentPage + 1})}">Next</a>
+    </div>
+</th:block>
+
+</html>

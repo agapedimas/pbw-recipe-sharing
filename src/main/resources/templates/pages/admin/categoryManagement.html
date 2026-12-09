@@ -2,8 +2,9 @@
 <html th:replace="~{layout :: layout(~{::content})}">
 
     <th:block th:fragment="content">
+        <h1>Manage categories</h1>
 
-        <form th:action="@{/category}" th:object="${category}" method="post">
+        <form th:action="@{/admin/categories}" th:object="${category}" method="post">
 
             <label>Name</label>
             <input type="text" th:field="*{name}" required>
@@ -14,10 +15,10 @@
             <textarea th:field="*{description}"></textarea>
 
             <button type="submit">Add Category</button>
-    
+
         </form>
 
-        <form th:action="@{/category}" method="get">
+        <form th:action="@{/admin/categories}" method="get">
 
             <label>Search Category</label>
             <input type="text" name="keyword" th:value="${keyword}">
@@ -39,7 +40,7 @@
 
         </form>
 
-        
+
 
         <table>
 
@@ -57,7 +58,7 @@
                 <td th:text="${category.name}"></td>
 
                 <td>
-                    <form th:action="@{/category/delete/{id}(id=${category.id})}" method="post">
+                    <form th:action="@{/admin/categories/delete/{id}(id=${category.id})}" method="post">
                         <button type="submit">Delete</button>
                     </form>
                 </td>
@@ -73,19 +74,19 @@
                 of <span th:text="${totalPages}"></span>
             </span>
 
-            <a th:if="${currentPage > 1}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${currentPage - 1})}">
+            <a th:if="${currentPage > 1}" th:href="@{/admin/categories(keyword=${keyword}, ascending=${ascending}, page=${currentPage - 1})}">
                 Previous
             </a>
 
             <span th:each="number : ${#numbers.sequence(1, totalPages)}">
-                
-                <a th:if="${number != currentPage}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${number})}" th:text="${number}"></a>
+
+                <a th:if="${number != currentPage}" th:href="@{/admin/categories(keyword=${keyword}, ascending=${ascending}, page=${number})}" th:text="${number}"></a>
 
                 <strong th:if="${number == currentPage}" th:text="${number}"></strong>
 
             </span>
 
-            <a th:if="${currentPage < totalPages}" th:href="@{/category(keyword=${keyword}, ascending=${ascending}, page=${currentPage + 1})}">
+            <a th:if="${currentPage < totalPages}" th:href="@{/admin/categories(keyword=${keyword}, ascending=${ascending}, page=${currentPage + 1})}">
                 Next
             </a>
         </div>

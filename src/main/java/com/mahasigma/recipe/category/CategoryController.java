@@ -1,5 +1,6 @@
 package com.mahasigma.recipe.category;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -48,7 +49,8 @@ public class CategoryController {
         );
     }
 
-    @GetMapping("/category")
+    @GetMapping("/admin/categories")
+    @PreAuthorize("hasRole('ADMIN')")
     public String showCategory(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "true") boolean ascending,
             @RequestParam(defaultValue = "1") int page,
@@ -61,8 +63,9 @@ public class CategoryController {
         return "pages/admin/categoryManagement";
     }
 
-    @PostMapping("/category")
-    public String createCategory(@Valid @ModelAttribute("category") Category category, 
+    @PostMapping("/admin/categories")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String createCategory(@Valid @ModelAttribute("category") Category category,
                                  BindingResult bindingResult,
                                  Model model) {
 
@@ -77,13 +80,13 @@ public class CategoryController {
 
         categoryRepository.insert(category);
 
-        return "redirect:/category";
+        return "redirect:/admin/categories";
     }
 
-    @PostMapping("/category/delete/{id}")
+    @PostMapping("/admin/categories/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String deleteCategory(@PathVariable Integer id) {
         categoryRepository.deleteById(id);
-
-        return "redirect:/category";
+        return "redirect:/admin/categories";
     }
 }

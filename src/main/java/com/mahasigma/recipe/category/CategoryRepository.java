@@ -33,6 +33,13 @@ public class CategoryRepository {
                 rs.getString("description"));
     }
 
+    public Category findById(Integer id) {
+        List<Category> categories = jdbcTemplate.query(
+                "SELECT id, name, description FROM category WHERE id = ?",
+                this::mapRowToCategory, id);
+        return categories.isEmpty() ? null : categories.get(0);
+    }
+
     // Id pake serial, otomatis dibikin database, return int karena si method update
     // jdbc ngebalikin berapa baris yang berhasil diinsert
     public int insert(Category category) {
