@@ -1,0 +1,39 @@
+package com.mahasigma.recipe.category;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.mahasigma.recipe.recipe.RecipeRepository;
+
+@Controller
+public class CategoryPageController {
+    private final CategoryRepository categoryRepository;
+    private final RecipeRepository recipeRepository;
+
+    public CategoryPageController(CategoryRepository categoryRepository, RecipeRepository recipeRepository) {
+        this.categoryRepository = categoryRepository;
+        this.recipeRepository = recipeRepository;
+    }
+
+    @GetMapping("/categories/{categoryId}")
+    public String showCategory(@PathVariable Integer categoryId,
+            @RequestParam(defaultValue = "1") int page, Model model) {
+        Category category = categoryRepository.findById(categoryId);
+        if (category == null) {
+            return "redirect:/recipes";
+        }
+        int pageSize = 10;
+        int totalRecipes = recipeRepository.count("", categoryId);
+        int totalPages = (int) Math.ceil((double) totalRecipes / pageSize);
+        page = totalPages == 0 ? 1 : Math.max(1, Math.min(page, totalPages));
+        model.addAttribute("category", category);
+        model.addAttribute("recipes", recipeRepository.findRecipes("", categoryId, true, page, pageSize));
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalRecipes", totalRecipes);
+        return "pages/user/category";
+    }
+}

@@ -2,7 +2,31 @@
 <html th:replace="~{layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <h1>Recipe 123</h1>
+    <h1 th:text="${recipe.title}">Recipe</h1>
+    <div th:if="${canEditRecipe}">
+        <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}">Edit recipe</a>
+        <form th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post">
+            <button type="submit">Delete recipe</button>
+        </form>
+    </div>
+    <img th:if="${recipe.pictureBase64 != null}"
+         th:src="|data:image/*;base64,${recipe.pictureBase64}|"
+         th:alt="${recipe.title}">
+    <p th:if="${recipe.description != null}" th:text="${recipe.description}"></p>
+    <pre th:text="${recipe.instructions}"></pre>
+    <h2>Categories</h2>
+    <ul>
+        <li th:each="category : ${recipe.categories}" th:text="${category.name}"></li>
+    </ul>
+    <h2>Ingredients</h2>
+    <ul>
+        <li th:each="ingredient : ${recipe.ingredients}">
+            <span th:text="${ingredient.ingredientName}"></span>
+            <span th:if="${ingredient.quantity != null}" th:text="${ingredient.quantity}"></span>
+            <span th:if="${ingredient.unit != null}" th:text="${ingredient.unit}"></span>
+            <span th:if="${ingredient.notes != null}" th:text="${ingredient.notes}"></span>
+        </li>
+    </ul>
 </th:block>
 
 </html>

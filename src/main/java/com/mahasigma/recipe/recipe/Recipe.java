@@ -1,22 +1,40 @@
 package com.mahasigma.recipe.recipe;
 
-import com.mahasigma.recipe.category.Category;
+import java.util.Base64;
 import java.util.List;
+
+import com.mahasigma.recipe.category.Category;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-
-@Data 
-@AllArgsConstructor 
-@NoArgsConstructor 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Recipe {
+    private Integer id;
+    private Integer accountId;
 
-    private String judul;
-    @Size (max = 100)
-    private String deskripsi ; 
-    private String [] instruksi;
-    private List<Category> kategori;
+    @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must be at most 255 characters")
+    private String title;
+
+    private byte[] picture;
+
+    @Size(max = 100, message = "Description must be at most 100 characters")
+    private String description;
+
+    @NotBlank(message = "Instructions are required")
+    private String instructions;
+
+    private List<Category> categories;
+    private List<RecipeIngredient> ingredients;
+
+    public String getPictureBase64() {
+        return picture == null || picture.length == 0
+                ? null
+                : Base64.getEncoder().encodeToString(picture);
+    }
 }

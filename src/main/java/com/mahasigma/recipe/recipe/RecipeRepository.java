@@ -1,5 +1,204 @@
 package com.mahasigma.recipe.recipe;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.mahasigma.recipe.category.Category;
+import com.mahasigma.recipe.category.CategoryRepository;
+
+@Repository
 public class RecipeRepository {
-    
+    private final JdbcTemplate jdbcTemplate;
+    private final CategoryRepository categoryRepository;
+
+    public RecipeRepository(JdbcTemplate jdbcTemplate, CategoryRepository categoryRepository) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.categoryRepository = categoryRepository;
+    }
+
+    private Recipe mapRowToRecipe(ResultSet rs, int rowNum) throws SQLException {
+        Recipe recipe = new Recipe();
+        recipe.setId(rs.getInt("id"));
+        recipe.setAccountId(rs.getInt("account_id"));
+        recipe.setTitle(rs.getString("title"));
+        recipe.setPicture(rs.getBytes("picture"));
+        recipe.setDescription(rs.getString("description"));
+        recipe.setInstructions(rs.getString("instructions"));
+        return recipe;
+    }
+
+    private List<Category> findCategoriesByRecipeId(Integer recipeId) {
+        String sql = "SELECT c.id, c.name, c.description\n"
+                + "FROM category c\n"
+                + "JOIN recipe_category rc ON rc.category_id = c.id\n"
+                + "WHERE rc.recipe_id = ?\n"
+                + "ORDER BY c.name ASC";
+        return jdbcTemplate.query(sql, categoryRepository::mapRowToCategory, recipeId);
+    }
+
+    private List<RecipeIngredient> findIngredientsByRecipeId(Integer recipeId) {
+        String sql = "SELECT i.id AS ingredient_id, i.name AS ingredient_name,\n"
+                + "       ri.quantity, ri.unit, ri.notes\n"
+                + "FROM recipe_ingredient ri\n"
+                + "JOIN ingredient i ON i.id = ri.ingredient_id\n"
+                + "WHERE ri.recipe_id = ?\n"
+                + "ORDER BY i.name ASC";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> new RecipeIngredient(
+                rs.getInt("ingredient_id"),
+                rs.getString("ingredient_name"),
+                rs.getBigDecimal("quantity"),
+                rs.getString("unit"),
+                rs.getString("notes")), recipeId);
+    }
+
+    private void loadRelationships(Recipe recipe) {
+        recipe.setCategories(findCategoriesByRecipeId(recipe.getId()));
+        recipe.setIngredients(findIngredientsByRecipeId(recipe.getId()));
+    }
+
+    private void insertRecipeCategories(Integer recipeId, List<Category> categories) {
+        if (categories == null) {
+            return;
+        }
+        String sql = "INSERT INTO recipe_category (recipe_id, category_id) VALUES (?, ?)";
+        for (Category category : categories) {
+            if (category != null && category.getId() != null) {
+                jdbcTemplate.update(sql, recipeId, category.getId());
+            }
+        }
+    }
+
+    private void insertRecipeIngredients(Integer recipeId, List<RecipeIngredient> ingredients) {
+        if (ingredients == null) {
+            return;
+        }
+        String sql = "INSERT INTO recipe_ingredient (recipe_id, ingredient_id, quantity, unit, notes)\n"
+                + "VALUES (?, ?, ?, ?, ?)";
+        for (RecipeIngredient ingredient : ingredients) {
+            if (ingredient != null && ingredient.getIngredientId() != null) {
+                jdbcTemplate.update(sql,
+                        recipeId,
+                        ingredient.getIngredientId(),
+                        ingredient.getQuantity(),
+                        ingredient.getUnit(),
+                        ingredient.getNotes());
+            }
+        }
+    }
+
+    public List<Recipe> findAll() {
+        return findRecipes("", true, 1, Integer.MAX_VALUE);
+    }
+
+    public List<Recipe> findRecipes(String keyword, boolean ascending, int page, int pageSize) {
+        return findRecipes(keyword, null, ascending, page, pageSize);
+    }
+
+    public List<Recipe> findRecipes(String keyword, Integer categoryId,
+            boolean ascending, int page, int pageSize) {
+        int offset = Math.max(0, (page - 1) * pageSize);
+        String sql = "SELECT r.id, r.account_id, r.title, r.picture, r.description, r.instructions\n"
+                + "FROM recipe r\n"
+                + "WHERE (LOWER(r.title) LIKE LOWER(?) OR LOWER(COALESCE(r.description, '')) LIKE LOWER(?))\n"
+                + "AND (CAST(? AS INTEGER) IS NULL OR EXISTS (\n"
+                + "    SELECT 1 FROM recipe_category rc\n"
+                + "    WHERE rc.recipe_id = r.id AND rc.category_id = ?\n"
+                + "))\n"
+                + "ORDER BY r.title " + (ascending ? "ASC" : "DESC") + "\n"
+                + "LIMIT ? OFFSET ?";
+        List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe,
+                "%" + (keyword == null ? "" : keyword) + "%",
+                "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId,
+                pageSize, offset);
+        recipes.forEach(this::loadRelationships);
+        return recipes;
+    }
+
+    public Recipe findById(Integer id) {
+        String sql = "SELECT id, account_id, title, picture, description, instructions\n"
+                + "FROM recipe WHERE id = ?";
+        List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe, id);
+        if (recipes.isEmpty()) {
+            return null;
+        }
+        Recipe recipe = recipes.get(0);
+        loadRelationships(recipe);
+        return recipe;
+    }
+
+    public List<Recipe> findByAccountId(Integer accountId) {
+        String sql = "SELECT id, account_id, title, picture, description, instructions\n"
+                + "FROM recipe WHERE account_id = ? ORDER BY title ASC";
+        List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe, accountId);
+        recipes.forEach(this::loadRelationships);
+        return recipes;
+    }
+
+    @Transactional
+    public int insert(Recipe recipe) {
+        String sql = "INSERT INTO recipe (account_id, title, picture, description, instructions)\n"
+                + "VALUES (?, ?, ?, ?, ?) RETURNING id";
+        Integer newId = jdbcTemplate.queryForObject(sql, Integer.class,
+                recipe.getAccountId(), recipe.getTitle(), recipe.getPicture(),
+                recipe.getDescription(), recipe.getInstructions());
+        if (newId == null) {
+            return 0;
+        }
+        recipe.setId(newId);
+        insertRecipeCategories(newId, recipe.getCategories());
+        insertRecipeIngredients(newId, recipe.getIngredients());
+        return 1;
+    }
+
+    @Transactional
+    public int update(Recipe recipe) {
+        String sql = "UPDATE recipe\n"
+                + "SET account_id = ?, title = ?, picture = ?, description = ?, instructions = ?\n"
+                + "WHERE id = ?";
+        int affected = jdbcTemplate.update(sql,
+                recipe.getAccountId(), recipe.getTitle(), recipe.getPicture(),
+                recipe.getDescription(), recipe.getInstructions(), recipe.getId());
+        if (affected == 0) {
+            return 0;
+        }
+        jdbcTemplate.update("DELETE FROM recipe_category WHERE recipe_id = ?", recipe.getId());
+        jdbcTemplate.update("DELETE FROM recipe_ingredient WHERE recipe_id = ?", recipe.getId());
+        insertRecipeCategories(recipe.getId(), recipe.getCategories());
+        insertRecipeIngredients(recipe.getId(), recipe.getIngredients());
+        return affected;
+    }
+
+    public int deleteById(Integer id) {
+        return jdbcTemplate.update("DELETE FROM recipe WHERE id = ?", id);
+    }
+
+    public List<Recipe> searchByTitle(String keyword) {
+        return findRecipes(keyword, true, 1, Integer.MAX_VALUE);
+    }
+
+    public int count(String keyword) {
+        return count(keyword, null);
+    }
+
+    public int count(String keyword, Integer categoryId) {
+        Integer total = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM recipe r "
+                        + "WHERE (LOWER(r.title) LIKE LOWER(?) OR LOWER(COALESCE(r.description, '')) LIKE LOWER(?)) "
+                        + "AND (CAST(? AS INTEGER) IS NULL OR EXISTS ("
+                        + "SELECT 1 FROM recipe_category rc "
+                        + "WHERE rc.recipe_id = r.id AND rc.category_id = ?))",
+                Integer.class,
+                "%" + (keyword == null ? "" : keyword) + "%",
+                "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId);
+        return total == null ? 0 : total;
+    }
+
+    public int count() {
+        return count("");
+    }
 }

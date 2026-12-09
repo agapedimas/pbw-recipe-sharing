@@ -5,7 +5,6 @@ import lombok.NoArgsConstructor;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Email;
 
@@ -37,6 +36,5 @@ public class Account {
     
     private byte[] picture;
 
-    @NotNull (message = "Cannot be null")
     private String role;
 }
