@@ -8,7 +8,7 @@ import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-@Repository 
+@Repository
 public class CategoryRepository {
     private final JdbcTemplate jdbcTemplate;
 
@@ -17,10 +17,10 @@ public class CategoryRepository {
     }
 
     public List<Category> findAll() {
-        String sql = "SELECT id, name, description\n" + 
-                        "FROM category\n" + 
-                        "ORDER BY name ASC";
-        
+        String sql = "SELECT id, name, description\n" +
+                "FROM category\n" +
+                "ORDER BY name ASC";
+
         List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory);
 
         return list;
@@ -28,13 +28,13 @@ public class CategoryRepository {
 
     public Category mapRowToCategory(ResultSet rs, int rowNum) throws SQLException {
         return new Category(
-            rs.getInt("id"),
-            rs.getString("name"),
-            rs.getString("description")
-        );
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getString("description"));
     }
 
-    // Id pake serial, otomatis dibikin database, return int karena si method update jdbc ngebalikin berapa baris yang berhasil diinsert
+    // Id pake serial, otomatis dibikin database, return int karena si method update
+    // jdbc ngebalikin berapa baris yang berhasil diinsert
     public int insert(Category category) {
         String sql = "INSERT INTO category (name, description)\n" + "VALUES (?, ?)";
 
@@ -44,7 +44,8 @@ public class CategoryRepository {
     }
 
     // pake id identitas unik
-    // Sudah pakai cascade, saat kategori dihapus, link dengan resep terhapus, tapi resep tetep ada
+    // Sudah pakai cascade, saat kategori dihapus, link dengan resep terhapus, tapi
+    // resep tetep ada
     public int deleteById(Integer id) {
         String sql = "DELETE FROM category\n" + "WHERE id = ?";
 
@@ -64,64 +65,19 @@ public class CategoryRepository {
         return res;
     }
 
-    public List<Category> searchByName(String keyword) {
-        String sql = "SELECT id, name, description\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)\n" + "ORDER BY name ASC";
-
-        // Parameter tambahan, artinya cari kategori yang mengandung kata keyword
-        List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory,"%" + keyword + "%");
-
-        return list;
-    }
-
-    // boolean agar tau mau di sort naik atau turun
-    public List<Category> findAllSorted(boolean ascending) {
-        String sql = "SELECT id, name, description\n" + "FROM category\n" + "ORDER BY name " + (ascending ? "ASC" : "DESC");
-
-        List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory);
-
-        return list;
-    }
-
-    public List<Category> findAllPaginated(int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-
-        String sql = "SELECT id, name, description\n" + "FROM category\n" + "ORDER BY name ASC\n" + "LIMIT(?)\n" + "OFFSET(?)";
-
-        List<Category> list = jdbcTemplate.query(sql, this::mapRowToCategory,pageSize,offset);
-
-        return list;
-    }
-
-    public int count() {
-        String sql = "SELECT COUNT(*) FROM category";
-
-        int res = jdbcTemplate.queryForObject(sql, Integer.class);
-
-        return res;
-    }
-
-    public int countByName(String keyword) {
-        String sql = "SELECT COUNT(*)\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)";
-
-        int res = jdbcTemplate.queryForObject(sql, Integer.class, "%" + keyword + "%");
-
-        return res;
-    }
-
     // Fungsi gabungan search, filter, paginasi
     public List<Category> findCategories(String keyword, boolean ascending, int page, int pageSize) {
         int offset = (page - 1) * pageSize;
 
         String sql = "SELECT id, name, description\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)\n" +
-                    "ORDER BY name " + (ascending ? "ASC" : "DESC") + "\n" + "LIMIT(?) OFFSET(?)";
+                "ORDER BY name " + (ascending ? "ASC" : "DESC") + "\n" + "LIMIT ? OFFSET ?";
 
         List<Category> list = jdbcTemplate.query(
-            sql,
-            this::mapRowToCategory,
-            "%" + keyword + "%",
-            pageSize,
-            offset
-        );
+                sql,
+                this::mapRowToCategory,
+                "%" + keyword + "%",
+                pageSize,
+                offset);
 
         return list;
     }
@@ -134,11 +90,12 @@ public class CategoryRepository {
         return res;
     }
 
-    // Konsep: map biar tiap row itu nanti kategori + jumlah resep yang pake kategori ini
+    // Konsep: map biar tiap row itu nanti kategori + jumlah resep yang pake
+    // kategori ini
     public List<Map<String, Object>> getCategoryStatistics() {
-        String sql = "SELECT c.id, c.name, COUNT(rc.recipe_id) AS recipe_count\n" + "FROM category c\n" + 
-                     "LEFT JOIN recipe_category rc ON rc.category_id = c.id\n" + "GROUP BY c.id, c.name\n" +
-                     "ORDER BY recipe_count DESC, c.name ASC";
+        String sql = "SELECT c.id, c.name, COUNT(rc.recipe_id) AS recipe_count\n" + "FROM category c\n" +
+                "LEFT JOIN recipe_category rc ON rc.category_id = c.id\n" + "GROUP BY c.id, c.name\n" +
+                "ORDER BY recipe_count DESC, c.name ASC";
 
         List<Map<String, Object>> list = jdbcTemplate.queryForList(sql);
 
