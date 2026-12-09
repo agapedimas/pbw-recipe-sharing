@@ -7,30 +7,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class PageController {
-    @GetMapping("/signin")
-    public String signInPage(@RequestParam(required = false) String error,
-            @RequestParam(required = false) String logout,
-            @RequestParam(required = false) String registered,
-            Model model) {
-        model.addAttribute("loginError", error != null);
-        model.addAttribute("loggedOut", logout != null);
-        model.addAttribute("registered", registered != null);
-        return "pages/signin";
-    }
 
-    @GetMapping("")
+    @GetMapping({ "", "/home" })
     public String homePage() {
-        return "pages/user/home";
+        return "pages/default/home";
     }
 
     @GetMapping("/about")
     public String aboutPage() {
-        return "pages/user/about";
+        return "pages/default/about";
     }
 
     @GetMapping("/search")
     public String searchPage(@RequestParam String query, Model model) {
         model.addAttribute("query", query);
-        return "pages/user/search";
+        return "pages/default/search";
     }
 }

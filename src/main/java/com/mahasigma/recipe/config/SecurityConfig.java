@@ -38,21 +38,23 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, RoleBasedSignInHandler roleBasedSignInHandler)
+            throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/recipes/new", "/recipes/*/edit").hasRole("USER")
-                .requestMatchers(HttpMethod.GET, "/", "/signin", "/signup", "/about", "/search",
+                .requestMatchers(HttpMethod.GET, "/", "/signin", "/signup", "/home", "/about", "/search",
                         "/css/**", "/js/**", "/assets/**", "/fonts/**", "/categories/**",
                         "/recipes", "/recipes/*")
                 .permitAll()
                 .requestMatchers(HttpMethod.POST, "/recipes", "/recipes/*", "/recipes/*/delete")
                 .hasRole("USER")
+                .requestMatchers("/user/**").hasRole("USER")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/signin")
                         .loginProcessingUrl("/signin")
-                        .defaultSuccessUrl("/recipes", true)
+                        .successHandler(roleBasedSignInHandler)
                         .failureUrl("/signin?error")
                         .permitAll())
                 .logout(logout -> logout

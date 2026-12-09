@@ -1,4 +1,4 @@
-package com.mahasigma.recipe;
+package com.mahasigma.recipe.config;
 
 import javax.sql.DataSource;
 
