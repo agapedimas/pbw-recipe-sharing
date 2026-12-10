@@ -44,9 +44,8 @@ public class CategoryController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalCategories", totalCategories);
         model.addAttribute(
-            "categoryStatistics",
-            categoryRepository.getCategoryStatistics()
-        );
+                "categoryStatistics",
+                categoryRepository.getCategoryStatistics());
     }
 
     @GetMapping("/admin/categories")
@@ -66,8 +65,8 @@ public class CategoryController {
     @PostMapping("/admin/categories")
     @PreAuthorize("hasRole('ADMIN')")
     public String createCategory(@Valid @ModelAttribute("category") Category category,
-                                 BindingResult bindingResult,
-                                 Model model) {
+            BindingResult bindingResult,
+            Model model) {
 
         if (!bindingResult.hasErrors() && categoryRepository.existsByName(category.getName())) {
             bindingResult.rejectValue("name", "duplicate", "Category name already exists");
