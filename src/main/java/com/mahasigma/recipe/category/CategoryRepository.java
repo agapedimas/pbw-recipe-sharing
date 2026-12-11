@@ -40,8 +40,7 @@ public class CategoryRepository {
         return categories.isEmpty() ? null : categories.get(0);
     }
 
-    // Id pake serial, otomatis dibikin database, return int karena si method update
-    // jdbc ngebalikin berapa baris yang berhasil diinsert
+    // Id pake serial
     public int insert(Category category) {
         String sql = "INSERT INTO category (name, description)\n" + "VALUES (?, ?)";
 
@@ -50,7 +49,7 @@ public class CategoryRepository {
         return res;
     }
 
-    // pake id identitas unik
+
     // Sudah pakai cascade, saat kategori dihapus, link dengan resep terhapus, tapi
     // resep tetep ada
     public int deleteById(Integer id) {
@@ -64,7 +63,7 @@ public class CategoryRepository {
     // Cek agar pas insert tidak ada duplikat, meskipun di db udah di set unik
     // di lower biar engga camelcase, VEGETARIAN = vegetarian
     public boolean existsByName(String name) {
-        String sql = "SELECT EXISTS (\n" + "SELECT 1\n" + "FROM category\n" + "WHERE LOWER(name) = LOWER(?)\n" + ")";
+        String sql = "SELECT EXISTS (\n" + "SELECT 1\n" + "FROM category\n" + "WHERE LOWER(TRIM(name)) = LOWER(TRIM(?))\n" + ")";
 
         // return type yang diharapkan boolean, maka Boolean.class
         boolean res = jdbcTemplate.queryForObject(sql,Boolean.class, name);
