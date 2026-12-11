@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <h1>Recipes</h1>
+    <a th:if="${signedIn and !isAdmin}" href="/recipes/new">Add a recipe</a>
+    <ul th:if="${recipes != null}">
+        <li th:each="recipe : ${recipes}">
+            <a th:href="@{/recipes/{id}(id=${recipe.id})}" th:text="${recipe.title}">Recipe title</a>
+            <p th:if="${recipe.description != null}" th:text="${recipe.description}"></p>
+        </li>
+    </ul>
+    <p th:if="${recipes != null and #lists.isEmpty(recipes)}">No recipes found.</p>
+    <div th:if="${totalPages > 1}" class="pagination" aria-label="Recipe pages">
+        <a th:if="${currentPage > 1}" th:href="@{/recipes(keyword=${keyword}, categoryId=${selectedCategoryId}, ascending=${ascending}, page=${currentPage - 1})}">Previous</a>
+        <span th:text="|Page ${currentPage} of ${totalPages}|">Page</span>
+        <a th:if="${currentPage < totalPages}" th:href="@{/recipes(keyword=${keyword}, categoryId=${selectedCategoryId}, ascending=${ascending}, page=${currentPage + 1})}">Next</a>
+    </div>
+</th:block>
+
+</html>

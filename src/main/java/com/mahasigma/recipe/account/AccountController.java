@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
 @Controller
@@ -29,19 +30,44 @@ public class AccountController {
     @PostMapping("/signup")
     public String signUp(@Valid @ModelAttribute("account") Account account,
             BindingResult bindingResult, Model model) {
-        if (!bindingResult.hasErrors()
-                && accountRepository.usernameOrEmailExists(account.getUsername(), account.getEmail())) {
-            model.addAttribute("formError", "Username or email is already registered.");
-        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("formError", "Check the account fields and password requirements.");
             return "pages/signup";
         }
+        if (!bindingResult.hasErrors()
+                && accountRepository.usernameOrEmailExists(account.getUsername(), account.getEmail())) {
+            model.addAttribute("formError", "Username or email is already registered.");
+        }
         if (model.containsAttribute("formError")) {
             return "pages/signup";
         }
-        accountRepository.register(account);
+
+        accountRepository.signUp(account);
         return "redirect:/signin?registered";
+    }
+
+    @GetMapping("/signin")
+    public String signInPage(@RequestParam(required = false) String error,
+            @RequestParam(required = false) String logout,
+            @RequestParam(required = false) String registered,
+            Model model) {
+        model.addAttribute("loginError", error != null);
+        model.addAttribute("loggedOut", logout != null);
+        model.addAttribute("registered", registered != null);
+        return "pages/signin";
+    }
+
+    // User Route
+    @GetMapping("/user/home")
+    public String userHomePage() {
+        return "pages/user/home";
+    }
+
+    // Admin Route
+    @GetMapping("/admin/home")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String adminHomePage() {
+        return "pages/admin/home";
     }
 
     @GetMapping("/admin/accounts")
