@@ -13,9 +13,10 @@ public class IngredientRepository {
     }
 
     public List<Ingredient> findAll() {
-        String sql = "SELECT id, name FROM ingredient ORDER BY name ASC";
+        String sql = "SELECT id, name, description FROM ingredient ORDER BY name ASC";
         return jdbcTemplate.query(sql, (rs, rowNum) -> new Ingredient(
                 rs.getInt("id"),
-                rs.getString("name")));
+                rs.getString("name"),
+                rs.getString("description")));
     }
 }
