@@ -1,9 +1,12 @@
 package com.mahasigma.recipe.recipe;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,22 +24,31 @@ import com.mahasigma.recipe.account.Account;
 import com.mahasigma.recipe.account.AccountRepository;
 import com.mahasigma.recipe.category.Category;
 import com.mahasigma.recipe.category.CategoryRepository;
+import com.mahasigma.recipe.ingredient.IngredientRepository;
 
 import jakarta.validation.Valid;
 
 @Controller
 public class RecipeController {
+
+    //variable untuk menyimpan repository
     private final RecipeRepository recipeRepository;
     private final CategoryRepository categoryRepository;
     private final AccountRepository accountRepository;
+    private final IngredientRepository ingredientRepository;
 
+
+    //constructor 
     public RecipeController(RecipeRepository recipeRepository, CategoryRepository categoryRepository,
-            AccountRepository accountRepository) {
+            AccountRepository accountRepository, IngredientRepository ingredientRepository) {
         this.recipeRepository = recipeRepository;
         this.categoryRepository = categoryRepository;
         this.accountRepository = accountRepository;
+        this.ingredientRepository = ingredientRepository;
     }
 
+
+    //method untuk pagination searching sorting dan filter
     private void addRecipeData(Model model, String keyword, Integer categoryId,
             boolean ascending, int page) {
         int pageSize = 5;
@@ -50,12 +62,18 @@ public class RecipeController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalRecipes", totalRecipes);
         model.addAttribute("selectedCategoryId", categoryId);
+        model.addAttribute("categories", categoryRepository.findAll());
     }
+
 
     private void addRecipeFormData(Model model, Recipe recipe, List<Integer> selectedCategoryIds,
             boolean editing, String formError) {
+        if (recipe.getIngredients() == null || recipe.getIngredients().isEmpty()) {
+            recipe.setIngredients(List.of(new RecipeIngredient()));
+        }
         model.addAttribute("recipe", recipe);
         model.addAttribute("categories", categoryRepository.findAll());
+        model.addAttribute("allIngredients", ingredientRepository.findAll());
         model.addAttribute("selectedCategoryIds", selectedCategoryIds == null ? List.of() : selectedCategoryIds);
         model.addAttribute("editing", editing);
         if (formError != null) {
@@ -63,6 +81,7 @@ public class RecipeController {
         }
     }
 
+    //menkonversi dari checkbox ke object list category
     private List<Category> toCategories(List<Integer> categoryIds) {
         List<Category> categories = new ArrayList<>();
         if (categoryIds != null) {
@@ -75,14 +94,49 @@ public class RecipeController {
         return categories;
     }
 
+
+    //membuat input menjadi list object recipeingredient
+    private List<RecipeIngredient> toIngredients(
+            List<Integer> ingredientIds,
+            List<BigDecimal> quantities,
+            List<String> units,
+            List<String> notes) {
+        List<RecipeIngredient> ingredients = new ArrayList<>();
+        if (ingredientIds == null) {
+            return ingredients;
+        }
+        //jika pengguna memasukan 2 ingredient yang sama tidak akan error
+        Set<Integer> seenIds = new HashSet<>();
+        for (int i = 0; i < ingredientIds.size(); i++) {
+            Integer ingredientId = ingredientIds.get(i);
+            if (ingredientId == null || !seenIds.add(ingredientId)) {
+                continue;
+            }
+            BigDecimal quantity = (quantities != null && i < quantities.size()) ? quantities.get(i) : null;
+            //kuantitas tidak boleh 0 atau negatif mengikuti sql
+            if (quantity != null && quantity.compareTo(BigDecimal.ZERO) <= 0) {
+                quantity = null;
+            }
+            String unit = (units != null && i < units.size() && !units.get(i).trim().isEmpty())
+                    ? units.get(i).trim() : null;
+            String note = (notes != null && i < notes.size() && !notes.get(i).trim().isEmpty())
+                    ? notes.get(i).trim() : null;
+            ingredients.add(new RecipeIngredient(ingredientId, null, quantity, unit, note));
+        }
+        return ingredients;
+    }
+
+    //mengambil data akun 
     private Account currentAccount(Principal principal) {
         return accountRepository.findByUsername(principal.getName());
     }
 
+    //melihat apakah akun tersebut memiliki resep
     private boolean ownsRecipe(Recipe recipe, Account account) {
         return recipe != null && account != null && recipe.getAccountId().equals(account.getId());
     }
 
+    //ke html recipes
     @GetMapping("/recipes")
     public String showRecipes(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) Integer categoryId,
@@ -93,6 +147,8 @@ public class RecipeController {
         return "pages/user/recipes";
     }
 
+
+    //buat nampilin detail resep
     @GetMapping("/recipes/{recipeId}")
     public String showRecipe(@PathVariable Integer recipeId, Principal principal, Model model) {
         Recipe recipe = recipeRepository.findById(recipeId);
@@ -104,6 +160,8 @@ public class RecipeController {
         return "pages/user/recipe-view";
     }
 
+
+    //menambahkan resep baru
     @GetMapping("/recipes/new")
     @PreAuthorize("hasRole('USER')")
     public String newRecipe(Model model) {
@@ -111,16 +169,23 @@ public class RecipeController {
         return "pages/user/recipe-new";
     }
 
+
+    //menyimpan resep
     @PostMapping("/recipes")
     @PreAuthorize("hasRole('USER')")
     public String createRecipe(@Valid @ModelAttribute("recipe") Recipe recipe,
             BindingResult bindingResult,
             @RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds,
+            @RequestParam(name = "ingredientIds", required = false) List<Integer> ingredientIds,
+            @RequestParam(name = "quantities", required = false) List<BigDecimal> quantities,
+            @RequestParam(name = "units", required = false) List<String> units,
+            @RequestParam(name = "notes", required = false) List<String> notes,
             @RequestParam(name = "pictureFile", required = false) MultipartFile pictureFile,
             Principal principal, Model model) {
         Account account = currentAccount(principal);
         recipe.setAccountId(account.getId());
         recipe.setCategories(toCategories(categoryIds));
+        recipe.setIngredients(toIngredients(ingredientIds, quantities, units, notes));
         try {
             if (pictureFile != null && !pictureFile.isEmpty()) {
                 recipe.setPicture(pictureFile.getBytes());
@@ -137,6 +202,8 @@ public class RecipeController {
         return "redirect:/recipes/" + recipe.getId();
     }
 
+
+    //menampilkan form edit resep
     @GetMapping("/recipes/{recipeId}/edit")
     @PreAuthorize("hasRole('USER')")
     public String editRecipe(@PathVariable Integer recipeId, Principal principal, Model model) {
@@ -150,12 +217,18 @@ public class RecipeController {
         return "pages/user/recipe-new";
     }
 
+
+    //update resep milik pengguna
     @PostMapping("/recipes/{recipeId}")
     @PreAuthorize("hasRole('USER')")
     public String updateRecipe(@PathVariable Integer recipeId,
             @Valid @ModelAttribute("recipe") Recipe recipe,
             BindingResult bindingResult,
             @RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds,
+            @RequestParam(name = "ingredientIds", required = false) List<Integer> ingredientIds,
+            @RequestParam(name = "quantities", required = false) List<BigDecimal> quantities,
+            @RequestParam(name = "units", required = false) List<String> units,
+            @RequestParam(name = "notes", required = false) List<String> notes,
             @RequestParam(name = "pictureFile", required = false) MultipartFile pictureFile,
             Principal principal, Model model) {
         Recipe existing = recipeRepository.findById(recipeId);
@@ -166,6 +239,8 @@ public class RecipeController {
         recipe.setId(recipeId);
         recipe.setAccountId(existing.getAccountId());
         recipe.setCategories(toCategories(categoryIds));
+        recipe.setIngredients(toIngredients(ingredientIds, quantities, units, notes));
+        //pake foto lama kalo user ga ngasih foto
         if (pictureFile == null || pictureFile.isEmpty()) {
             recipe.setPicture(existing.getPicture());
         } else {
@@ -184,6 +259,8 @@ public class RecipeController {
         return "redirect:/recipes/" + recipeId;
     }
 
+
+    //hapus resep 
     @PostMapping("/recipes/{recipeId}/delete")
     @PreAuthorize("hasRole('USER')")
     public String deleteRecipe(@PathVariable Integer recipeId, Principal principal) {
