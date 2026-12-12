@@ -1,0 +1,54 @@
+<nav th:fragment="sidebar">
+    <div class="branding">
+        <img src="/assets/logo_wordmark.svg" alt="Mahasigma Recipe"/>
+    </div>
+    <input id="sidebarSearchInput" type="search" placeholder="Search"/>
+
+    <th:block th:if="${isAdmin == true}">
+        <li id="sidebarMainList">
+            <a href="/admin/home">
+                <span class="icon">&#xe80f;</span>
+                <span>Home</span>
+            </a>
+            <a href="/admin/categories">
+                <span class="icon">&#xe8ec;</span>
+                <span>Manage Categories</span>
+            </a>
+            <a href="/admin/accounts">
+                <span class="icon">&#xe77b;</span>
+                <span>Manage Accounts</span>
+            </a>
+        </li>
+        <li></li>
+    </th:block>
+
+    <th:block th:if="${isAdmin == false}">
+        <li id="sidebarMainList">
+            <a href="/user/home">
+                <span class="icon">&#xe80f;</span>
+                <span>Home</span>
+            </a>
+            <a href="/user/recipes">
+                <span class="icon">&#xed56;</span>
+                <span>My Recipes</span>
+            </a>
+        </li>
+        <li id="sidebarCategoryList">
+            <span class="title">Categories</span>
+            <a th:each="category : ${navigationCategories}"
+            th:href="@{/user/recipes/category/{id}(id=${category.id})}">
+                <span th:text="${category.name}">Category</span>
+            </a>
+        </li>
+    </th:block>
+
+    <li id="sidebarFooterList">
+        <a id="signOutItem">
+            <span class="icon">&#xf3b1;</span>
+            <span>Sign Out</span>
+            <form th:action="@{/signout}" method="post">
+                <button type="submit" id="submitSignOutButton">Sign Out</button>
+            </form>
+        </a>
+    </li>
+</nav>

@@ -1,0 +1,31 @@
+body {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 320px auto;
+    font-family: var(--font-primary);
+    font-weight: 400;
+    color: var(--text);
+    background-color: var(--darkest);
+    margin: 0;
+    --padding: 30px;
+    --padding-small: 20px;
+    --header-height: 60px;
+    height: 100vh;
+    overflow: hidden;
+}
+
+header {
+    display: contents;;
+}
+    header h1 {
+        margin-bottom: 15px;
+        z-index: 15;
+    }
+    header .toolbar {
+        position: sticky;
+        top: calc(-6rem - 10px);
+        margin: calc(var(--padding) * -1) calc(var(--padding) * -1) 0;
+        padding: var(--padding) var(--padding) 0;
+        background: var(--darkest);
+        z-index: 10;
+    }

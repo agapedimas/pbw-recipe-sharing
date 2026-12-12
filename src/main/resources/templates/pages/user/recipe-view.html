@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html th:replace="~{layout :: layout(~{::content})}">
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
     <h1 th:text="${recipe.title}">Recipe</h1>
     <div th:if="${canEditRecipe}">
-        <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}">Edit recipe</a>
-        <form th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post">
+        <a th:href="@{/user/recipes/{id}/edit(id=${recipe.id})}">Edit recipe</a>
+        <form th:action="@{/user/recipes/{id}/delete(id=${recipe.id})}" method="post">
             <button type="submit">Delete recipe</button>
         </form>
     </div>

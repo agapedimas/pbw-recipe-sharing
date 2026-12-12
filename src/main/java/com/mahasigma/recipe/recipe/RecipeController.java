@@ -137,7 +137,7 @@ public class RecipeController {
     }
 
     //ke html recipes
-    @GetMapping("/recipes")
+    @GetMapping("/user/recipes")
     public String showRecipes(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) Integer categoryId,
             @RequestParam(defaultValue = "true") boolean ascending,
@@ -149,7 +149,7 @@ public class RecipeController {
 
 
     //buat nampilin detail resep
-    @GetMapping("/recipes/{recipeId}")
+    @GetMapping("/user/recipes/{recipeId}")
     public String showRecipe(@PathVariable Integer recipeId, Principal principal, Model model) {
         Recipe recipe = recipeRepository.findById(recipeId);
         if (recipe == null) {
@@ -162,7 +162,7 @@ public class RecipeController {
 
 
     //menambahkan resep baru
-    @GetMapping("/recipes/new")
+    @GetMapping("/user/recipes/new")
     @PreAuthorize("hasRole('USER')")
     public String newRecipe(Model model) {
         addRecipeFormData(model, new Recipe(), List.of(), false, null);
@@ -171,7 +171,7 @@ public class RecipeController {
 
 
     //menyimpan resep
-    @PostMapping("/recipes")
+    @PostMapping("/user/recipes")
     @PreAuthorize("hasRole('USER')")
     public String createRecipe(@Valid @ModelAttribute("recipe") Recipe recipe,
             BindingResult bindingResult,
@@ -199,12 +199,12 @@ public class RecipeController {
             return "pages/user/recipe-new";
         }
         recipeRepository.insert(recipe);
-        return "redirect:/recipes/" + recipe.getId();
+        return "redirect:/user/recipes/" + recipe.getId();
     }
 
 
     //menampilkan form edit resep
-    @GetMapping("/recipes/{recipeId}/edit")
+    @GetMapping("/user/recipes/{recipeId}/edit")
     @PreAuthorize("hasRole('USER')")
     public String editRecipe(@PathVariable Integer recipeId, Principal principal, Model model) {
         Recipe recipe = recipeRepository.findById(recipeId);
@@ -219,7 +219,7 @@ public class RecipeController {
 
 
     //update resep milik pengguna
-    @PostMapping("/recipes/{recipeId}")
+    @PostMapping("/user/recipes/{recipeId}")
     @PreAuthorize("hasRole('USER')")
     public String updateRecipe(@PathVariable Integer recipeId,
             @Valid @ModelAttribute("recipe") Recipe recipe,
@@ -256,12 +256,12 @@ public class RecipeController {
             return "pages/user/recipe-new";
         }
         recipeRepository.update(recipe);
-        return "redirect:/recipes/" + recipeId;
+        return "redirect:/user/recipes/" + recipeId;
     }
 
 
     //hapus resep 
-    @PostMapping("/recipes/{recipeId}/delete")
+    @PostMapping("/user/recipes/{recipeId}/delete")
     @PreAuthorize("hasRole('USER')")
     public String deleteRecipe(@PathVariable Integer recipeId, Principal principal) {
         Recipe recipe = recipeRepository.findById(recipeId);
@@ -269,6 +269,6 @@ public class RecipeController {
             throw new AccessDeniedException("You can only delete your own recipes");
         }
         recipeRepository.deleteById(recipeId);
-        return "redirect:/recipes";
+        return "redirect:/user/recipes";
     }
 }

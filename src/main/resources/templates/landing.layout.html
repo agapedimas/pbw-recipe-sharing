@@ -1,0 +1,10 @@
+<html th:fragment="layout(content)">
+    <head th:replace="~{fragments/landing/head.fragment :: head}"></head>
+    <body>
+        <nav th:replace="~{fragments/landing/navigation.fragment :: navigation}"></nav>
+        <main>
+            <th:block th:replace="${content}"></th:block>
+        </main>
+        <script src="/js/navigation.js"></script>
+    </body>
+</html>

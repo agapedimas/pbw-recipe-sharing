@@ -77,3 +77,6 @@ nav {
                 background-color: var(--accent);
                 transform: translateY(-50%);
             }
+            nav li a form {
+                display: none;
+            }

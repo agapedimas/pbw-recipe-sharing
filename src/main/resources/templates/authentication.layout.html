@@ -1,0 +1,9 @@
+<html th:fragment="layout(content)">
+    <head th:replace="~{fragments/authentication/head.fragment :: head}"></head>
+    <body>
+        <div class="panel">
+            <img src="/assets/logo_wordmark.svg" alt="Mahasigma Recipe"/>
+            <th:block th:replace="${content}"></th:block>
+        </div>
+    </body>
+</html>

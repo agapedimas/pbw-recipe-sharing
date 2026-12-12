@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html th:replace="~{layout :: layout(~{::content})}">
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
     <h1 th:text="${category.name}">Category</h1>
@@ -7,7 +7,7 @@
     <p><span th:text="${totalRecipes}">0</span> recipes</p>
     <ul>
         <li th:each="recipe : ${recipes}">
-            <a th:href="@{/recipes/{id}(id=${recipe.id})}" th:text="${recipe.title}">Recipe title</a>
+            <a th:href="@{/user/recipes/{id}(id=${recipe.id})}" th:text="${recipe.title}">Recipe title</a>
             <p th:if="${recipe.description != null}" th:text="${recipe.description}"></p>
         </li>
     </ul>

@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html th:replace="~{auth :: auth(~{::content})}">
+<html th:replace="~{authentication.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <div class="panel">
-        <h1>Create an account</h1>
-        <p th:if="${formError != null}" th:text="${formError}" role="alert"></p>
-        <form th:action="@{/signup}" th:object="${account}" method="post">
+    <h1>Create an account</h1>
+    <form th:action="@{/signup}" th:object="${account}" method="post">
+        <div class="inputs">
             <label for="name">Full name</label>
             <input id="name" type="text" th:field="*{name}" required maxlength="255">
             <label for="username">Username</label>
@@ -16,10 +15,18 @@
             <input id="phone" type="tel" th:field="*{phone}" required maxlength="32">
             <label for="password">Password</label>
             <input id="password" type="password" th:field="*{password}" required minlength="8" maxlength="60">
+        </div>
+        <div class="errors">
+            <span th:if="${formError != null}" th:text="${formError}" role="alert"></span>
+        </div>
+        <div class="buttons">
             <button type="submit">Create account</button>
-        </form>
-        <a href="/signin">Sign in</a>
-    </div>
+            <span class="suggestion">
+                Already have an account?
+                <a href="/signin" class="link">Sign in</a>
+            </span>
+        </div>
+    </form>
 </th:block>
 
 </html>

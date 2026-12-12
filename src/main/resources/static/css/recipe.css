@@ -1,0 +1,41 @@
+img {
+    max-width: 100%;
+}
+
+#recipeList {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 16px;
+}
+    #recipeList a {
+        display: grid;
+    }
+    #recipeList li {
+        display: grid;
+        background-color: #F6F6F6;
+        cursor: default;
+        transition: var(--animation-back) transform;
+        align-content: start;
+    }
+    #recipeList li:hover {
+        background-color: #E5E5E5;
+    }
+    #recipeList li:active {
+        background-color: #D4D4D4;
+        transition: var(--animation) transform;
+        transform: scale(0.95);
+    }
+        #recipeList li img {
+            aspect-ratio: 16/9;
+            object-fit: cover;
+        }
+        #recipeList li .text {
+            display: grid;
+            padding: 18px 20px;
+            color: black;
+        }
+            #recipeList li .text .title {
+                font-weight: bold;
+            }

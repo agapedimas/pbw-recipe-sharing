@@ -34,6 +34,12 @@ button {
     min-width: 100px;
     transition: var(--animation-back) transform;
 }
+button:has(.icon) {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 0.7em;
+    align-items: center;
+}
 button:hover { 
     border: 2px solid rgba(0,0,0,0.2);
 }
@@ -49,4 +55,28 @@ button:focus-visible {
 button[disabled] {
     color: #777;
     border: 2px solid transparent !important;
+}
+
+select {
+    appearance: base-select;
+    outline: 0;
+    background: rgba(255,255,255,0.3);
+    color: var(--text);
+    border: 2px solid rgba(0,0,0,0.2);
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
+    padding: 0.45em 0.8em;
+    border-radius: 0;
+}
+select:hover {
+    border: 2px solid rgba(0,0,0,0.4);
+}
+select:active {
+    border: 2px solid rgba(0,0,0,0.2);
+}
+select::picker-icon  {
+    content: "\e96e";
+    color: var(--text-description);
+    font-family: var(--font-icon);
+    font-size: 0.7em;
 }

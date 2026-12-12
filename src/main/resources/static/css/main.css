@@ -1,3 +1,5 @@
 main {
     padding: var(--padding);
+    overflow: hidden;
+    overflow-y: auto;
 }

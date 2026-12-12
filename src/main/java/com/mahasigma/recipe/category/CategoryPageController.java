@@ -18,7 +18,7 @@ public class CategoryPageController {
         this.recipeRepository = recipeRepository;
     }
 
-    @GetMapping("/categories/{categoryId}")
+    @GetMapping("/user/recipes/category/{categoryId}")
     public String showCategory(@PathVariable Integer categoryId,
             @RequestParam(defaultValue = "1") int page, Model model) {
         Category category = categoryRepository.findById(categoryId);

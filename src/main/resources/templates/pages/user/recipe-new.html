@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html th:replace="~{layout :: layout(~{::content})}">
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
     <h1 th:text="${editing ? 'Edit recipe' : 'Add a recipe'}">Add a recipe</h1>
     <p th:if="${formError != null}" th:text="${formError}" role="alert"></p>
-    <form th:action="${editing} ? @{/recipes/{id}(id=${recipe.id})} : @{/recipes}"
+    <form th:action="${editing} ? @{/user/recipes/{id}(id=${recipe.id})} : @{/user/recipes}"
           th:object="${recipe}" method="post" enctype="multipart/form-data">
         <label for="title">Title</label>
         <input id="title" type="text" th:field="*{title}" maxlength="255" required>
