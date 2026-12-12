@@ -3,6 +3,7 @@ package com.mahasigma.recipe.recipe;
 import java.util.Base64;
 import java.util.List;
 
+import com.mahasigma.recipe.account.Account;
 import com.mahasigma.recipe.category.Category;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -16,6 +17,7 @@ import lombok.NoArgsConstructor;
 public class Recipe {
     private Integer id;
     private Integer accountId;
+    private Account account;
 
     @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must be at most 255 characters")

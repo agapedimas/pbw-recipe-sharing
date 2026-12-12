@@ -45,6 +45,20 @@ public class AccountRepository {
         return account;
     }
 
+    public Account findByAccountId(int accountId) {
+        // Query to find by account ID
+        String sql = "SELECT * FROM account WHERE id = ? LIMIT 1";
+        List<Account> results = jdbcTemplate.query(sql, this::mapRowToAccount, accountId);
+        Optional<Account> optionalAccount = results.size() == 0 ? Optional.empty() : Optional.of(results.get(0));
+
+        if (optionalAccount.isEmpty()) {
+            return null;
+        }
+
+        Account account = optionalAccount.get();
+        return account;
+    }
+
     public Account findByUsername(String username) {
         // Query to find by Username
         String sql = "SELECT * FROM account WHERE username = ?";

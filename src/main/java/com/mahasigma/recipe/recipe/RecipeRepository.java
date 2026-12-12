@@ -1,5 +1,6 @@
 package com.mahasigma.recipe.recipe;
 
+import com.mahasigma.recipe.account.AccountRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -13,12 +14,14 @@ import com.mahasigma.recipe.category.CategoryRepository;
 
 @Repository
 public class RecipeRepository {
+    private final AccountRepository accountRepository;
     private final JdbcTemplate jdbcTemplate;
     private final CategoryRepository categoryRepository;
 
-    public RecipeRepository(JdbcTemplate jdbcTemplate, CategoryRepository categoryRepository) {
+    public RecipeRepository(JdbcTemplate jdbcTemplate, CategoryRepository categoryRepository, AccountRepository accountRepository) {
         this.jdbcTemplate = jdbcTemplate;
         this.categoryRepository = categoryRepository;
+        this.accountRepository = accountRepository;
     }
 
     private Recipe mapRowToRecipe(ResultSet rs, int rowNum) throws SQLException {
@@ -59,6 +62,7 @@ public class RecipeRepository {
     private void loadRelationships(Recipe recipe) {
         recipe.setCategories(findCategoriesByRecipeId(recipe.getId()));
         recipe.setIngredients(findIngredientsByRecipeId(recipe.getId()));
+        recipe.setAccount(accountRepository.findByAccountId(recipe.getAccountId()));
     }
 
     private void insertRecipeCategories(Integer recipeId, List<Category> categories) {
@@ -102,15 +106,35 @@ public class RecipeRepository {
     public List<Recipe> findRecipes(String keyword, Integer categoryId,
             boolean ascending, int page, int pageSize) {
         int offset = Math.max(0, (page - 1) * pageSize);
-        String sql = "SELECT r.id, r.account_id, r.title, r.picture, r.description, r.instructions\n"
-                + "FROM recipe r\n"
-                + "WHERE (LOWER(r.title) LIKE LOWER(?) OR LOWER(COALESCE(r.description, '')) LIKE LOWER(?))\n"
-                + "AND (CAST(? AS INTEGER) IS NULL OR EXISTS (\n"
-                + "    SELECT 1 FROM recipe_category rc\n"
-                + "    WHERE rc.recipe_id = r.id AND rc.category_id = ?\n"
-                + "))\n"
-                + "ORDER BY r.title " + (ascending ? "ASC" : "DESC") + "\n"
-                + "LIMIT ? OFFSET ?";
+        String sql = 
+            """
+                SELECT
+                    r.id, 
+                    r.account_id,
+                    r.title, 
+                    r.picture, 
+                    r.description, 
+                    r.instructions
+                FROM 
+                    recipe r
+                WHERE 
+                    (
+                        LOWER(r.title) LIKE LOWER(?) OR 
+                        LOWER(COALESCE(r.description, '')) LIKE LOWER(?)
+                    ) AND 
+                    (
+                        CAST(? AS INTEGER) IS NULL OR 
+                        EXISTS (
+                            SELECT 1 FROM recipe_category rc
+                            WHERE rc.recipe_id = r.id AND rc.category_id = ?
+                        )
+                    )
+                ORDER BY 
+                    r.title %s
+                LIMIT ? 
+                OFFSET ?
+            """.formatted(ascending ? "ASC" : "DESC");
+
         List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe,
                 "%" + (keyword == null ? "" : keyword) + "%",
                 "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId,
@@ -120,8 +144,20 @@ public class RecipeRepository {
     }
 
     public Recipe findById(Integer id) {
-        String sql = "SELECT id, account_id, title, picture, description, instructions\n"
-                + "FROM recipe WHERE id = ?";
+        String sql = 
+            """
+                SELECT 
+                    id, 
+                    account_id,
+                    title, 
+                    picture, 
+                    description, 
+                    instructions
+                FROM
+                    recipe
+                WHERE
+                    id = ?
+            """;
         List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe, id);
         if (recipes.isEmpty()) {
             return null;
@@ -132,8 +168,22 @@ public class RecipeRepository {
     }
 
     public List<Recipe> findByAccountId(Integer accountId) {
-        String sql = "SELECT id, account_id, title, picture, description, instructions\n"
-                + "FROM recipe WHERE account_id = ? ORDER BY title ASC";
+        String sql = 
+            """
+                SELECT 
+                    id, 
+                    account_id,
+                    title, 
+                    picture, 
+                    description, 
+                    instructions
+                FROM
+                    recipe
+                WHERE
+                    account_id = ?
+                ORDER BY
+                    title ASC
+            """;
         List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe, accountId);
         recipes.forEach(this::loadRelationships);
         return recipes;

@@ -153,7 +153,7 @@ public class RecipeController {
     public String showRecipe(@PathVariable Integer recipeId, Principal principal, Model model) {
         Recipe recipe = recipeRepository.findById(recipeId);
         if (recipe == null) {
-            return "redirect:/recipes";
+            return "redirect:/user/recipes";
         }
         model.addAttribute("recipe", recipe);
         model.addAttribute("canEditRecipe", principal != null && ownsRecipe(recipe, currentAccount(principal)));

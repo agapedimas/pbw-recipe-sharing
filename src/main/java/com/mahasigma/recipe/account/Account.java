@@ -6,6 +6,9 @@ import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+
+import java.util.Base64;
+
 import jakarta.validation.constraints.Email;
 
 @Data
@@ -37,4 +40,10 @@ public class Account {
     private byte[] picture;
 
     private String role;
+
+    public String getPictureBase64() {
+        return picture == null || picture.length == 0
+                ? null
+                : Base64.getEncoder().encodeToString(picture);
+    }
 }
