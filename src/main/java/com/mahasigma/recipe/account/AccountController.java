@@ -57,12 +57,6 @@ public class AccountController {
         return "pages/signin";
     }
 
-    // User Route
-    @GetMapping("/user/home")
-    public String userHomePage() {
-        return "pages/user/home";
-    }
-
     // Admin Route
     @GetMapping("/admin/home")
     @PreAuthorize("hasRole('ADMIN')")

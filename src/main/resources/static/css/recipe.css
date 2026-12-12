@@ -1,6 +1,9 @@
-img {
-    max-width: 100%;
+header .toolbar:has(h2) {
+    grid-auto-columns: auto max-content max-content;
 }
+    header .toolbar h2 {
+        font-weight: bold;
+    }
 
 #recipeList {
     display: grid;
@@ -14,10 +17,11 @@ img {
     }
     #recipeList li {
         display: grid;
+        grid-auto-rows: max-content auto max-content;
         background-color: #F6F6F6;
         cursor: default;
         transition: var(--animation-back) transform;
-        align-content: start;
+        align-items: start;
     }
     #recipeList li:hover {
         background-color: #E5E5E5;
@@ -27,15 +31,218 @@ img {
         transition: var(--animation) transform;
         transform: scale(0.95);
     }
-        #recipeList li img {
+        #recipeList li .thumbnail {
+            display: grid;
             aspect-ratio: 16/9;
-            object-fit: cover;
+            grid-auto-rows: 100%;
+            background-color: #C3C3C3;
         }
+            #recipeList li .thumbnail img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
         #recipeList li .text {
             display: grid;
             padding: 18px 20px;
             color: black;
+            gap: 0.25em;
         }
             #recipeList li .text .title {
                 font-weight: bold;
+            }
+        #recipeList li .author {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: max-content auto;
+            color: black;
+            padding: 0 20px 18px;
+            gap: 10px;
+        }
+            #recipeList li .author .picture {
+                display: grid;
+                width: 24px;
+                height: 24px;
+                grid-auto-rows: 100%;
+                border-radius: 100%;
+                background-color: #C3C3C3;
+            }
+                #recipeList li .author .picture img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+            #recipeList li .author .name {
+                font-size: 0.9em;
+            }
+
+#recipeView {
+    display: grid;
+    grid-template-areas: "content";
+    grid-auto-columns: auto;
+    gap: 30px;
+}
+#recipeView:has(img) {
+    grid-template-areas: "content img";
+    grid-auto-columns: auto max-content;
+}
+    #recipeView img {
+        grid-area: img;
+        width: 100%;
+        max-width: 500px;
+        max-height: 500px;
+        object-fit: contain;
+    }
+    #recipeView .content {
+        grid-area: content;
+        display: grid;
+        gap: 30px;
+    }
+        #recipeView .content section {
+            display: grid;
+            gap: 0.25em;
+        }
+        #recipeView .content section.author {
+            gap: 0.75em;
+        }
+            #recipeView .content section.author > div {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: max-content auto;
+                color: black;
+                gap: 10px;
+            }
+                #recipeView .content section.author > div .picture {
+                    display: grid;
+                    width: 24px;
+                    height: 24px;
+                    grid-auto-rows: 100%;
+                    border-radius: 100%;
+                    background-color: #C3C3C3;
+                }
+                    #recipeView .content section.author > div .picture img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                    }
+                #recipeList li .author .name {
+                    font-size: 0.9em;
+                }
+        #recipeView .content section.description {
+        }
+        #recipeView .content section.ingredients {
+        }
+            #recipeView .content section.ingredients ul {
+                display: grid;
+                list-style: none;
+                padding: 0px;
+                margin: 0;
+            }
+                #recipeView .content section.ingredients ul li {
+                    display: grid;
+                    grid-template-areas: 
+                        "name quantity"
+                        "notes notes";
+                    grid-auto-columns: auto max-content;
+                    gap: 0.25em;
+                    padding: 15px 30px;
+                    margin: 0 -30px;
+                }
+                #recipeView .content section.ingredients ul li:nth-child(even) {
+                    background: #F5F5F5;
+                }
+                    #recipeView .content section.ingredients ul li span.name {
+                        grid-area: name;
+                    }
+                    #recipeView .content section.ingredients ul li span.quantity {
+                        grid-area: quantity;
+                        font-weight: bold;
+                        text-align: end;
+                    }
+                    #recipeView .content section.ingredients ul li span.notes {
+                        grid-area: notes;
+                        color: var(--text-description);
+                        display: grid;
+                        grid-auto-flow: column;
+                        grid-auto-columns: max-content auto;
+                        align-items: baseline;
+                        gap: 0.75em;
+                    }
+                        #recipeView .content section.ingredients ul li span.notes::before {
+                            content: "\e70b";
+                            font-family: var(--font-icon);
+                            font-size: 0.9em;
+                        }
+        #recipeView .content section.instructions {
+            white-space: pre-wrap;
+        }
+
+@media screen and (width <= 1145px) {
+    #recipeView {
+        grid-auto-flow: row;
+        grid-template-areas: 
+            "content"
+    }
+    #recipeView:has(img) {
+        grid-template-areas: 
+            "img"
+            "content"
+    }
+        #recipeView img {
+            max-width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #F5F5F5;
+        }
+}
+
+#recipeForm {
+    display: grid;
+    gap: 20px;
+}
+    #recipeForm input {
+        min-width: 0;
+    }
+    #recipeForm section {
+        display: grid;
+        gap: 0.25em;
+    }
+    #recipeForm .title {
+        display: grid;
+        font-weight: bold;
+        font-size: 1.5em;
+        padding: 0;
+        border: 0;
+    }
+    #recipeForm .instructions {
+        min-height: 300px;
+    }
+
+    #recipeForm .ingredients {
+        display: grid;
+        list-style: none;
+        padding: 0px;
+        margin: 0;
+    }
+        #recipeForm .ingredients li {
+            display: grid;
+            grid-template-columns: minmax(130px, 2fr) minmax(90px, 1fr) minmax(100px, 1fr) minmax(130px, 2fr) max-content;
+            align-items: end;
+            gap: 8px;
+            padding: 15px 30px;
+            margin: 0 -30px;
+        }
+        #recipeForm .ingredients li:nth-child(even) {
+            background: #F5F5F5;
+        }
+            #recipeForm .ingredients li div {
+                display: grid;
+            }
+            #recipeForm .ingredients li button {
+                display: grid;
+                width: 2rem;
+                height: 2rem;
+                padding: 0;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.8rem;
             }

@@ -2,35 +2,50 @@
 <html th:replace="~{dashboard.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <h1>Home User</h1>
-    <section>
-        <h2>Recommended for you</h2>
-        <li>
-            <ul>
-                <a href="/recipes/1">Isi apa lah ntar, back end yg tentuin acak</a>
-            </ul>
-            <ul>
-                <a href="/recipes/2">2</a>
-            </ul>
-            <ul>
-                <a href="/recipes/3">3</a>
-            </ul>
-        </li>
-    </section>
-    <section>
-        <h2>Must be your favorite!</h2>
-        <li>
-            <ul>
-                <a href="/recipes/1">Isi apa lah ntar, back end yg tentuin acak</a>
-            </ul>
-            <ul>
-                <a href="/recipes/2">2</a>
-            </ul>
-            <ul>
-                <a href="/recipes/3">3</a>
-            </ul>
-        </li>
-    </section>
+    <header>
+        <div class="title"></div>
+        <div class="toolbar">
+            <h1>Home</h1>
+            <div></div>
+            <form class="filter" action="" method="get">
+                <input name="keyword" type="search" placeholder="Search" th:value="${keyword}"/>
+                <select name="categoryId">
+                    <option value="">All Categories</option>
+                    <th:block th:each="category : ${categories}">
+                        <option 
+                            th:value="${category.id}" 
+                            th:text="${category.name}"                 
+                            th:selected="${category.id == selectedCategoryId}"
+                            ></option>
+                    </th:block>
+                </select>
+                <select name="ascending">
+                    <option value="true" th:selected="${ascending == true}">Ascending</option>
+                    <option value="false" th:selected="${ascending == false}">Descending</option>
+                </select>
+                <button type="submit">Apply</button>
+            </form>
+        </div>
+    </header>
+
+    <th:block th:if="${recipes != null}">
+        <ul th:replace="~{fragments/dashboard/recipe.fragment :: recipe-list(${recipes})}"></ul>
+    </th:block> 
+    
+    <th:block th:if="${#lists.isEmpty(recipes)}">
+        <div th:replace="~{fragments/dashboard/empty.fragment :: empty(
+            'No Recipes Yet',
+            'Create your first recipe and share to others!',
+            ${keyword}
+        )}"></div>
+    </th:block>
+
+    <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
+        @{/user/home},
+        ${currentPage},
+        ${totalPages}
+    )}"></div>
+
 </th:block>
 
 </html>

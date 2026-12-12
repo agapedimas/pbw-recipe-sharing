@@ -27,9 +27,11 @@ public class CategoryController {
 
         if (totalPages < 1) {
             page = 1;
-        } else if (page < 1) {
+        } 
+        else if (page < 1) {
             page = 1;
-        } else if (page > totalPages) {
+        } 
+        else if (page > totalPages) {
             page = totalPages;
         }
 

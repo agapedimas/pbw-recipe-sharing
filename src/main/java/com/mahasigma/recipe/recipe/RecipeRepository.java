@@ -102,10 +102,18 @@ public class RecipeRepository {
     }
 
     public List<Recipe> findRecipes(String keyword, boolean ascending, int page, int pageSize) {
-        return findRecipes(keyword, null, ascending, page, pageSize);
+        return findRecipes(keyword, null, null, ascending, page, pageSize);
     }
 
     public List<Recipe> findRecipes(String keyword, Integer categoryId,
+            boolean ascending, int page, int pageSize) {
+        return findRecipes(keyword, categoryId, null, ascending, page, pageSize);
+    }
+    public List<Recipe> findRecipesByAccountId(int accountId, boolean ascending, int page, int pageSize) {
+        return findRecipes(null, null, accountId, ascending, page, pageSize);
+    }
+
+    public List<Recipe> findRecipes(String keyword, Integer categoryId, Integer accountId,
             boolean ascending, int page, int pageSize) {
         int offset = Math.max(0, (page - 1) * pageSize);
         String sql = 
@@ -130,6 +138,9 @@ public class RecipeRepository {
                             SELECT 1 FROM recipe_category rc
                             WHERE rc.recipe_id = r.id AND rc.category_id = ?
                         )
+                    ) AND
+                    (
+                        CAST(? AS INTEGER) IS NULL OR r.account_id = ?
                     )
                 ORDER BY 
                     r.title %s
@@ -140,7 +151,7 @@ public class RecipeRepository {
         List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe,
                 "%" + (keyword == null ? "" : keyword) + "%",
                 "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId,
-                pageSize, offset);
+                accountId, accountId, pageSize, offset);
         recipes.forEach(this::loadRelationships);
         return recipes;
     }
@@ -238,15 +249,21 @@ public class RecipeRepository {
     }
 
     public int count(String keyword, Integer categoryId) {
+        return count(keyword, categoryId, null);
+    }
+
+    public int count(String keyword, Integer categoryId, Integer accountId) {
         Integer total = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM recipe r "
                         + "WHERE (LOWER(r.title) LIKE LOWER(?) OR LOWER(COALESCE(r.description, '')) LIKE LOWER(?)) "
                         + "AND (CAST(? AS INTEGER) IS NULL OR EXISTS ("
                         + "SELECT 1 FROM recipe_category rc "
-                        + "WHERE rc.recipe_id = r.id AND rc.category_id = ?))",
+                        + "WHERE rc.recipe_id = r.id AND rc.category_id = ?)) "
+                        + "AND (CAST(? AS INTEGER) IS NULL OR r.account_id = ?)",
                 Integer.class,
                 "%" + (keyword == null ? "" : keyword) + "%",
-                "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId);
+                "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId,
+                accountId, accountId);
         return total == null ? 0 : total;
     }
 

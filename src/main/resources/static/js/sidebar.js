@@ -30,7 +30,6 @@ function signOut() {
     submitSignOutButton.click();
 }
 
-const sidebarSearchInput = document.getElementById("sidebarSearchInput");
 const signOutItem = document.getElementById("signOutItem");
 const navigationItems = [
     ...document.querySelectorAll("#sidebarMainList a"),
@@ -40,4 +39,3 @@ const navigationItems = [
 
 setActiveState(navigationItems);
 signOutItem.onclick = signOut;
-sidebarSearchInput.addEventListener("keydown", searchKeyDown);

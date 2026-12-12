@@ -2,14 +2,12 @@ nav {
     display: grid;
     grid-template-areas: 
         "branding"
-        "search"
         "main-list"
         "separator-1"
         "category-list"
         "separator-2"
         "footer-list";
     grid-auto-rows: 
-        max-content 
         max-content 
         max-content 
         auto 
@@ -33,6 +31,7 @@ nav {
         font-size: 0.9em;
         align-content: start;
         overflow: auto;
+        animation: none;
     }
         nav li .title {
             padding: var(--padding-small) var(--padding-small) 10px;

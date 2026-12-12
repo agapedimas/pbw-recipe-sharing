@@ -47,13 +47,14 @@ public class RecipeController {
 
 
     //method untuk pagination searching sorting dan filter
-    private void addRecipeData(Model model, String keyword, Integer categoryId,
-            boolean ascending, int page) {
-        int pageSize = 5;
-        int totalRecipes = recipeRepository.count(keyword, categoryId);
+    private void assignRecipeData(Model model, String keyword, Integer categoryId,
+            boolean ascending, int page, Integer accountId) {
+        int pageSize = 16;
+        int totalRecipes = recipeRepository.count(keyword, categoryId, accountId);
         int totalPages = (int) Math.ceil((double) totalRecipes / pageSize);
         page = totalPages < 1 ? 1 : Math.max(1, Math.min(page, totalPages));
-        model.addAttribute("recipes", recipeRepository.findRecipes(keyword, categoryId, ascending, page, pageSize));
+        model.addAttribute("recipes", recipeRepository.findRecipes(
+                keyword, categoryId, accountId, ascending, page, pageSize));
         model.addAttribute("keyword", keyword);
         model.addAttribute("ascending", ascending);
         model.addAttribute("currentPage", page);
@@ -134,14 +135,26 @@ public class RecipeController {
         return recipe != null && account != null && recipe.getAccountId().equals(account.getId());
     }
 
-    //ke html recipes
-    @GetMapping("/user/recipes")
-    public String showRecipes(@RequestParam(defaultValue = "") String keyword,
+    // User Route
+    @GetMapping("/user/home")
+    public String showAllRecipes(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) Integer categoryId,
             @RequestParam(defaultValue = "true") boolean ascending,
             @RequestParam(defaultValue = "1") int page,
-            Model model) {
-        addRecipeData(model, keyword, categoryId, ascending, page);
+            Principal principal, Model model) {
+        assignRecipeData(model, keyword, categoryId, ascending, page, null);
+        return "pages/user/home";
+    }
+
+    //ke html recipes
+    @GetMapping("/user/recipes")
+    public String showMyRecipes(@RequestParam(defaultValue = "") String keyword,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(defaultValue = "true") boolean ascending,
+            @RequestParam(defaultValue = "1") int page,
+            Principal principal, Model model) {
+        Integer accountId = currentAccount(principal).getId();
+        assignRecipeData(model, keyword, categoryId, ascending, page, accountId);
         return "pages/user/recipes";
     }
 
@@ -164,7 +177,7 @@ public class RecipeController {
     @PreAuthorize("hasRole('USER')")
     public String newRecipe(Model model) {
         addRecipeFormData(model, new Recipe(), List.of(), false, null);
-        return "pages/user/recipe-new";
+        return "pages/user/recipe-add-edit";
     }
 
 
@@ -190,11 +203,11 @@ public class RecipeController {
             }
         } catch (IOException e) {
             addRecipeFormData(model, recipe, categoryIds, false, "Could not read the uploaded photo.");
-            return "pages/user/recipe-new";
+            return "pages/user/recipe-add-edit";
         }
         if (bindingResult.hasErrors()) {
             addRecipeFormData(model, recipe, categoryIds, false, null);
-            return "pages/user/recipe-new";
+            return "pages/user/recipe-add-edit";
         }
         recipeRepository.insert(recipe);
         return "redirect:/user/recipes/" + recipe.getId();
@@ -212,7 +225,7 @@ public class RecipeController {
         }
         List<Integer> categoryIds = recipe.getCategories().stream().map(Category::getId).toList();
         addRecipeFormData(model, recipe, categoryIds, true, null);
-        return "pages/user/recipe-new";
+        return "pages/user/recipe-add-edit";
     }
 
 
@@ -246,12 +259,12 @@ public class RecipeController {
                 recipe.setPicture(pictureFile.getBytes());
             } catch (IOException e) {
                 addRecipeFormData(model, recipe, categoryIds, true, "Could not read the uploaded photo.");
-                return "pages/user/recipe-new";
+                return "pages/user/recipe-add-edit";
             }
         }
         if (bindingResult.hasErrors()) {
             addRecipeFormData(model, recipe, categoryIds, true, null);
-            return "pages/user/recipe-new";
+            return "pages/user/recipe-add-edit";
         }
         recipeRepository.update(recipe);
         return "redirect:/user/recipes/" + recipeId;

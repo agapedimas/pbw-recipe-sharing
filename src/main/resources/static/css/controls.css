@@ -31,12 +31,12 @@ button {
     font-family: inherit;
     font-size: inherit;
     padding: 6px 8px;
-    min-width: 100px;
     transition: var(--animation-back) transform;
 }
 button:has(.icon) {
     display: grid;
     grid-auto-flow: column;
+    grid-auto-columns: max-content;
     gap: 0.7em;
     align-items: center;
 }
@@ -65,7 +65,7 @@ select {
     border: 2px solid rgba(0,0,0,0.2);
     font-family: var(--font-primary);
     font-size: 0.9rem;
-    padding: 0.45em 0.8em;
+    padding: 0.37em 0.8em;
     border-radius: 0;
 }
 select:hover {
@@ -79,4 +79,64 @@ select::picker-icon  {
     color: var(--text-description);
     font-family: var(--font-icon);
     font-size: 0.7em;
+}
+
+li {
+    animation: 
+        0.3s fade-in,
+        0.7s var(--key-animation) list-in;
+}
+
+label.checkbox {
+    display: inline-flex;
+    user-select: none;
+    -webkit-user-select: none;
+    align-items: center;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    vertical-align: middle;
+}
+    label.checkbox input[type=checkbox] {
+        position: absolute;
+        opacity: 0;
+        cursor: default;
+    }
+    label.checkbox .checkmark {
+        display: flex;
+        height: 18px;
+        width: 18px;
+        background-color: transparent;
+        border: 2px solid rgba(0,0,0,0.2);
+        justify-content: center;
+        align-items: center;
+    }
+    label.checkbox:hover .checkmark {
+        background-color: rgba(0,0,0,0.05);
+        border: 2px solid rgba(0,0,0,0.2);
+    }
+    label.checkbox:active .checkmark {
+        background-color: rgba(0,0,0,0.1);
+        border: 2px solid rgba(0,0,0,0.4);
+    }
+    label.checkbox input[type=checkbox]:checked ~ .checkmark {
+        background-color: var(--accent);
+        border: 2px solid transparent;
+    }
+    label.checkbox input[type=checkbox]:checked ~ .checkmark::after {
+        content: "\e73e";
+        font-family: var(--font-icon);
+        display: inline-block;
+        color: white;
+    }
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes list-in {
+    from {
+        transform: translateY(min(35px, 50%));
+    }
 }

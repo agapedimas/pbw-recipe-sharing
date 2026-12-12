@@ -19,21 +19,30 @@ public class CategoryPageController {
     }
 
     @GetMapping("/user/recipes/category/{categoryId}")
-    public String showCategory(@PathVariable Integer categoryId,
-            @RequestParam(defaultValue = "1") int page, Model model) {
+    public String showCategory(
+            @PathVariable Integer categoryId,
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "true") boolean ascending,
+            @RequestParam(defaultValue = "1") int page, 
+            Model model
+        ) {
         Category category = categoryRepository.findById(categoryId);
         if (category == null) {
             return "redirect:/recipes";
         }
-        int pageSize = 10;
-        int totalRecipes = recipeRepository.count("", categoryId);
+        int pageSize = 16;
+        int totalRecipes = recipeRepository.count(keyword, categoryId);
         int totalPages = (int) Math.ceil((double) totalRecipes / pageSize);
         page = totalPages == 0 ? 1 : Math.max(1, Math.min(page, totalPages));
         model.addAttribute("category", category);
-        model.addAttribute("recipes", recipeRepository.findRecipes("", categoryId, true, page, pageSize));
+
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("ascending", ascending);
+        model.addAttribute("recipes", recipeRepository.findRecipes(keyword, categoryId, ascending, page, pageSize));
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalRecipes", totalRecipes);
+
         return "pages/user/category";
     }
 }

@@ -1,6 +1,6 @@
 (() => {
-    const rows = document.getElementById("ingredientRows");
-    const addButton = document.getElementById("addIngredient");
+    const rows = document.getElementById("ingredientList");
+    const addButton = document.getElementById("addIngredientButton");
     if (!rows || !addButton) return;
 
     const updateRow = (row, index) => {
@@ -30,19 +30,30 @@
     };
 
     const createRow = () => {
-        const row = document.createElement("div");
-        row.className = "ingredient-row";
+        const row = document.createElement("li");
         row.innerHTML = `
-            <label>Name</label><input class="ingredient-name" name="ingredientNames" type="text" maxlength="255" placeholder="e.g. Flour">
-            <label>Quantity</label><input name="quantities" type="number" min="0.01" max="99999999.99" step="0.01" placeholder="e.g. 250">
-            <label>Unit</label><input name="units" type="text" maxlength="50" placeholder="g, ml, tbsp">
-            <label>Notes</label><input name="notes" type="text" maxlength="255" placeholder="Optional">
-            <button class="remove-ingredient" type="button" aria-label="Remove ingredient">−</button>`;
+            <div>
+                <label>Name</label>
+                <input class="ingredient-name" name="ingredientNames" type="text" maxlength="255" placeholder="e.g. Flour">
+            </div>
+            <div>
+                <label>Quantity</label>
+                <input name="quantities" type="number" min="0.01" max="99999999.99" step="0.01" placeholder="e.g. 250">
+            </div>
+            <div>
+                <label>Unit</label>
+                <input name="units" type="text" maxlength="50" placeholder="g, ml, tbsp">
+            </div>
+            <div>
+                <label>Notes</label>
+                <input name="notes" type="text" maxlength="255" placeholder="Optional">
+            </div>
+            <button class="remove-ingredient icon" type="button">&#xe738;</button>`;
         return row;
     };
 
     const renumberRows = () => {
-        rows.querySelectorAll(".ingredient-row").forEach(updateRow);
+        rows.querySelectorAll("li").forEach(updateRow);
     };
 
     addButton.addEventListener("click", () => {
@@ -54,8 +65,8 @@
     rows.addEventListener("click", event => {
         const removeButton = event.target.closest(".remove-ingredient");
         if (!removeButton) return;
-        const row = removeButton.closest(".ingredient-row");
-        if (rows.querySelectorAll(".ingredient-row").length === 1) {
+        const row = removeButton.closest("li");
+        if (rows.querySelectorAll("li").length === 1) {
             row.querySelectorAll("input").forEach(input => input.value = "");
             return;
         }

@@ -1,0 +1,25 @@
+<ul id="recipeList" th:fragment="recipe-list(recipes)">
+    <th:block th:each="recipe : ${recipes}">
+        <a th:href="@{/user/recipes/{id}(id=${recipe.id})}">
+            <li>
+                <div class="thumbnail">
+                    <img th:if="${recipe.pictureBase64 != null}"
+                        th:src="|data:image/*;base64,${recipe.pictureBase64}|"
+                        th:alt="${recipe.title}">
+                </div>
+                <div class="text">
+                    <span class="title" th:text="${recipe.title}"></span>
+                    <span class="description" th:if="${recipe.description != null}" th:text="${recipe.description}"></span>
+                </div>
+                <div class="author">
+                    <div class="picture">
+                        <img th:if="${recipe.account.pictureBase64 != null}"
+                        th:src="|data:image/*;base64,${recipe.account.pictureBase64}|"
+                        th:alt="${recipe.account.name}">
+                    </div>
+                    <span class="name" th:text="${recipe.account.name}"></span>
+                </div>
+            </li>
+        </a>
+    </th:block>
+</ul>
