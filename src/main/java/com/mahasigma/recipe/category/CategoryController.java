@@ -61,7 +61,27 @@ public class CategoryController {
 
         addCategoryData(model, keyword, ascending, page);
 
-        return "pages/admin/categoryManagement";
+        return "pages/admin/categories";
+    }
+
+    @GetMapping("/admin/category/new")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String newCategory(Model model) {
+        model.addAttribute("category", new Category());
+        model.addAttribute("editing", false);
+        return "pages/admin/category-add-edit";
+    }
+
+    @GetMapping("/admin/categories/edit/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String editCategory(@PathVariable Integer id, Model model) {
+        Category category = categoryRepository.findById(id);
+        if (category == null) {
+            return "redirect:/admin/categories";
+        }
+        model.addAttribute("category", category);
+        model.addAttribute("editing", true);
+        return "pages/admin/category-add-edit";
     }
 
     @PostMapping("/admin/categories")
@@ -75,12 +95,33 @@ public class CategoryController {
         }
 
         if (bindingResult.hasErrors()) {
-            addCategoryData(model, "", true, 1);
-            return "pages/admin/categoryManagement";
+            model.addAttribute("editing", false);
+            return "pages/admin/category-add-edit";
         }
 
         categoryRepository.insert(category);
 
+        return "redirect:/admin/categories";
+    }
+
+    @PostMapping("/admin/categories/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String updateCategory(@PathVariable Integer id,
+            @Valid @ModelAttribute("category") Category category,
+            BindingResult bindingResult,
+            Model model) {
+        category.setId(id);
+        if (!bindingResult.hasErrors()
+                && categoryRepository.existsByNameExceptId(category.getName(), id)) {
+            bindingResult.rejectValue("name", "duplicate", "Category name already exists");
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("editing", true);
+            return "pages/admin/category-add-edit";
+        }
+
+        categoryRepository.update(category);
         return "redirect:/admin/categories";
     }
 

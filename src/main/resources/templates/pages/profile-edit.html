@@ -4,89 +4,62 @@
 <th:block th:fragment="content">
     <header>
         <div class="title">
+            <a th:if="${isAdmin}" href="/admin/profile">
+                <button class="back"></button>
+            </a>
+            <a th:unless="${isAdmin}" th:href="@{/user/profile/{username}(username=${accountUsername})}">
+                <button class="back"></button>
+            </a>
             <h1>Edit Profile</h1>
         </div>
     </header>
 
-    <p th:if="${formError != null}" th:text="${formError}" role="alert"></p>
+    <p class="form-error" th:if="${formError != null}" th:text="${formError}" role="alert"></p>
 
-    <form id="recipeForm"
-        th:action="${editing} ? @{/user/recipes/{id}(id=${recipe.id})} : @{/user/recipes}"
-        th:object="${recipe}" method="post" enctype="multipart/form-data">
-
-        <section>
-            <input class="title" name="title" placeholder="Recipe Title" type="text" th:field="*{title}" maxlength="255" required>
-            <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+    <form id="profileForm" th:object="${profile}"
+          th:action="${isAdmin} ? @{/admin/profile/edit} : @{/user/profile/{username}/edit(username=${accountUsername})}"
+          method="post" enctype="multipart/form-data">
+        <section class="profile-picture-section">
+            <img class="profile-picture-preview" th:src="@{|/pp/${account.id}|}" alt="Current profile picture">
+            <label for="pictureFile">Change picture</label>
+            <input id="pictureFile" type="file" name="pictureFile"
+                   accept="image/png,image/jpeg,image/gif">
+            <small>PNG, JPEG, or GIF. The picture is saved as PNG. Maximum size: 5 MB.</small>
         </section>
 
         <section>
-            <b>Description</b>
-            <textarea class="description" name="description" placeholder="Optional" th:field="*{description}" maxlength="100"></textarea>
-            <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+            <label for="name">Full name</label>
+            <input id="name" type="text" th:field="*{name}" maxlength="255" required>
+            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
         </section>
 
         <section>
-            <b>Instructions</b>
-            <textarea class="instructions" name="instructions" th:field="*{instructions}" required></textarea>
-            <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}"></p>
+            <label for="username">Username</label>
+            <input id="username" type="text" th:field="*{username}" maxlength="255" required>
+            <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
         </section>
 
         <section>
-            <b>Picture</b>
-            <input id="pictureFile" type="file" name="pictureFile" accept="image/*">
-            <img th:if="${recipe.pictureBase64 != null}" th:src="|data:image/*;base64,${recipe.pictureBase64}|" alt="Current recipe photo" width="240">
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}" maxlength="255" required>
+            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
         </section>
 
         <section>
-            <b>Ingredients</b>
-            <ul class="ingredients" id="ingredientList">
-                <li th:each="ingredient, status : *{ingredients}">
-                    <div>
-                        <label th:for="|ingredient-name-${status.index}|">Name</label>
-                        <input class="ingredient-name" th:id="|ingredient-name-${status.index}|"
-                            type="text" name="ingredientNames" maxlength="255"
-                            th:value="${ingredient.name}" placeholder="e.g. Flour">
-                    </div>
-                    <div>
-                        <label th:for="|ingredient-quantity-${status.index}|">Quantity</label>
-                        <input th:id="|ingredient-quantity-${status.index}|" type="number" name="quantities"
-                               min="0.01" max="99999999.99" step="0.01" th:value="${ingredient.quantity}"
-                               placeholder="e.g. 250">
-                    </div>
-                    <div>
-                        <label th:for="|ingredient-unit-${status.index}|">Unit</label>
-                        <input th:id="|ingredient-unit-${status.index}|" type="text" name="units"
-                               maxlength="50" th:value="${ingredient.unit}" placeholder="g, ml, tbsp">
-                    </div>
-                    <div>
-                        <label th:for="|ingredient-notes-${status.index}|">Notes</label>
-                        <input th:id="|ingredient-notes-${status.index}|" type="text" name="notes"
-                               maxlength="255" th:value="${ingredient.notes}" placeholder="Optional">
-                    </div>
-                    <button class="remove-ingredient icon" type="button">&#xe738;</button>
-                </li>
-            </ul>
-            <button id="addIngredientButton" type="button">+ Add Ingredient</button>
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" th:field="*{phone}" maxlength="32" required>
+            <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
         </section>
 
         <section>
-            <b>Categories</b>
-            <label th:each="category : ${categories}">
-                <label class="checkbox">
-                    <input 
-                        type="checkbox" 
-                        name="categoryIds" 
-                        th:value="${category.id}"
-                        th:checked="${selectedCategoryIds != null and selectedCategoryIds.contains(category.id)}">
-                    <span class="checkmark"></span>
-                </label>
-                <span th:text="${category.name}">Category</span>
-            </label>
+            <label for="bio">Bio</label>
+            <textarea id="bio" th:field="*{bio}" rows="5" placeholder="Tell people a little about yourself"></textarea>
         </section>
 
-        <button type="submit" th:text="${editing ? 'Save Changes' : 'Add Recipe'}">Add recipe</button>
+        <div class="profile-form-actions">
+            <button type="submit">Save Changes</button>
+        </div>
     </form>
-    <script src="/js/recipe-form.js"></script>
 </th:block>
 
 </html>

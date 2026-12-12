@@ -73,6 +73,21 @@ public class AccountRepository {
         return account;
     }
 
+    public boolean profileUsernameOrEmailExists(String username, String email, int accountId) {
+        Boolean exists = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM account "
+                        + "WHERE id <> ? AND (LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)))",
+                Boolean.class, accountId, username, email);
+        return Boolean.TRUE.equals(exists);
+    }
+
+    public int updateProfile(int accountId, String name, String username,
+            String email, String phone, String bio, byte[] picture) {
+        return jdbcTemplate.update(
+                "UPDATE account SET name = ?, username = ?, email = ?, phone = ?, bio = ?, picture = ? WHERE id = ?",
+                name, username, email, phone, bio, picture, accountId);
+    }
+
     public boolean usernameOrEmailExists(String username, String email) {
         Boolean exists = jdbcTemplate.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM account "

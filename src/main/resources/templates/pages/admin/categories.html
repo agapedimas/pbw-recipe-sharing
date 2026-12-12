@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
+
+    <th:block th:fragment="content">
+        <header>
+            <div class="title">
+                <h1>Manage Categories</h1>
+            </div>
+            <div class="toolbar">
+                <a href="/admin/category/new">
+                    <button>
+                        <span class="icon">&#xe710;</span>
+                        <span>New</span>
+                    </button>
+                </a>
+                <form class="filter" th:action="@{/admin/categories}" method="get">
+                    <input name="keyword" type="search" placeholder="Search"th:value="${keyword}">
+                    <label for="ascending">Sort by name</label>
+                    <select name="ascending">
+                        <option value="true" th:selected="${ascending}">Ascending</option>
+                        <option value="false" th:selected="${!ascending}">Descending</option>
+                    </select>
+                    <button type="submit">Apply</button>
+                </form>
+            </div>
+        </header>
+
+        <section>
+            <canvas id="categoryChart" width="800" height="400"></canvas>
+        </section>
+
+        <ul id="categoryList">
+            <li th:each="category : ${categories}">
+
+                <span th:text="${category.name}"></span>
+
+                <td>
+                    <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}">
+                        <button type="submit" class="icon">&#xe70f;</button>
+                    </a>
+                    <form th:action="@{/admin/categories/delete/{id}(id=${category.id})}" method="post">
+                        <button type="submit" class="icon">&#xe74d;</button>
+                    </form>
+                </td>
+            </li>
+        </ul>
+
+        <th:block th:if="${#lists.isEmpty(categories)}">
+            <div th:replace="~{fragments/dashboard/empty.fragment :: empty(
+                'No Categories Yet',
+                'Create a new category and let users add them to their recipes.',
+                ${keyword}
+            )}"></div>
+        </th:block>
+    
+        <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
+            @{/admin/categories(keyword=${keyword}, ascending=${ascending})},
+            ${currentPage},
+            ${totalPages}
+        )}"></div>
+
+        <script th:inline="javascript">
+            window.categoryStatistics = /*[[${categoryStatistics}]]*/ [];
+        </script>
+
+        <script th:src="@{/js/categoryManagement.js}" defer></script>
+    </th:block>
+</html>

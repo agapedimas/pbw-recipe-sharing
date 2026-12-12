@@ -4,7 +4,7 @@
 
     <th:block th:if="${currentPage > 1}">
         <a class="link"
-           th:href="@{|${baseUrl}?page=${currentPage - 1}|}">
+           th:href="@{|${baseUrl}${#strings.contains(baseUrl, '?') ? '&' : '?'}page=${currentPage - 1}|}">
             Previous
         </a>
     </th:block>
@@ -17,7 +17,7 @@
 
     <th:block th:if="${currentPage < totalPages}">
         <a class="link"
-           th:href="@{|${baseUrl}?page=${currentPage + 1}|}">
+           th:href="@{|${baseUrl}${#strings.contains(baseUrl, '?') ? '&' : '?'}page=${currentPage + 1}|}">
             Next
         </a>
     </th:block>

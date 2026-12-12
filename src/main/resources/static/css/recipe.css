@@ -11,6 +11,7 @@ header .toolbar:has(h2) {
     padding: 0;
     grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
     gap: 16px;
+    margin: var(--padding) 0;
 }
     #recipeList a {
         display: grid;

@@ -1,0 +1,80 @@
+#profileForm {
+    display: grid;
+    gap: 20px;
+    max-width: 760px;
+}
+    #profileForm section {
+        display: grid;
+        gap: 0.4em;
+    }
+    #profileForm input,
+    #profileForm textarea {
+        min-width: 0;
+    }
+    #profileForm textarea {
+        resize: vertical;
+    }
+    #profileForm .profile-picture-section {
+        justify-items: start;
+    }
+    #profileForm .profile-picture-preview {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 50%;
+        background: #F5F5F5;
+    }
+    #profileForm small {
+        color: var(--text-description);
+    }
+    #profileForm .field-error,
+    .form-error {
+        color: var(--notice);
+        margin: 0;
+    }
+    #profileForm .profile-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+
+#profileView {
+    display: grid;
+    gap: 30px;
+}
+    #profileView .card {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: max-content auto;
+        align-items: center;
+        gap: 30px;
+    }
+        #profileView .card img {
+            width: 150px;
+            aspect-ratio: 1;
+            border-radius: 100%;
+            object-fit: cover;
+        }
+        #profileView .card .text {
+            display: grid;
+        }
+            #profileView .card .text .name {
+                font-size: 1.75em;
+                font-weight: 200;
+            }
+            #profileView .card .text .username {
+                font-size: 1.2em;
+                font-weight: 350;
+                color: var(--text-description);
+            }
+            #profileView .card .text form {
+                margin-top: 1.5em;
+            }
+    #profileView section {
+        display: grid;
+        gap: 10px;
+    }
+        #profileView #recipeList {
+            margin: 0;
+        }

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <header>
+        <div class="title">
+            <a href="/admin/categories">
+                <button class="back" type="button"></button>
+            </a>
+            <h1 th:text="${editing} ? 'Edit Category' : 'New Category'">New Category</h1>
+        </div>
+    </header>
+
+    <form id="categoryForm" th:action="${editing} ? @{/admin/categories/{id}(id=${category.id})} : @{/admin/categories}"
+          th:object="${category}" method="post">
+        <section>
+            <label for="name">Category name</label>
+            <input id="name" type="text" th:field="*{name}" minlength="4" maxlength="255" required autofocus>
+            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+        </section>
+
+        <div class="category-form-actions">
+            <button type="submit" th:text="${editing} ? 'Save Changes' : 'Add Category'">Add Category</button>
+        </div>
+    </form>
+</th:block>
+
+</html>

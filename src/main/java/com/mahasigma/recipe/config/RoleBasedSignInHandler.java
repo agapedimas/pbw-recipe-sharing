@@ -21,7 +21,7 @@ public class RoleBasedSignInHandler implements AuthenticationSuccessHandler {
 
         // Redirect according to each respective home page based on their role
         if (isAdmin) {
-            response.sendRedirect(request.getContextPath() + "/admin/home");
+            response.sendRedirect(request.getContextPath() + "/admin/categories");
 
         } else {
             response.sendRedirect(request.getContextPath() + "/user/home");

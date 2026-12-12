@@ -47,7 +47,7 @@ public class RecipeController {
 
 
     //method untuk pagination searching sorting dan filter
-    private void assignRecipeData(Model model, String keyword, Integer categoryId,
+    public void assignRecipeData(Model model, String keyword, Integer categoryId,
             boolean ascending, int page, Integer accountId) {
         int pageSize = 16;
         int totalRecipes = recipeRepository.count(keyword, categoryId, accountId);
@@ -85,7 +85,7 @@ public class RecipeController {
         if (categoryIds != null) {
             for (Integer categoryId : categoryIds) {
                 if (categoryId != null) {
-                    categories.add(new Category(categoryId, null, null));
+                    categories.add(new Category(categoryId, null));
                 }
             }
         }

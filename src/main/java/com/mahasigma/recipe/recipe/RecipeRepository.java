@@ -36,7 +36,7 @@ public class RecipeRepository {
     }
 
     private List<Category> findCategoriesByRecipeId(Integer recipeId) {
-        String sql = "SELECT c.id, c.name, c.description\n"
+        String sql = "SELECT c.id, c.name\n"
                 + "FROM category c\n"
                 + "JOIN recipe_category rc ON rc.category_id = c.id\n"
                 + "WHERE rc.recipe_id = ?\n"
