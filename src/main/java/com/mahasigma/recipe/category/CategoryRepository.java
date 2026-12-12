@@ -17,7 +17,7 @@ public class CategoryRepository {
     }
 
     public List<Category> findAll() {
-        String sql = "SELECT id, name, description\n" +
+        String sql = "SELECT id, name\n" +
                 "FROM category\n" +
                 "ORDER BY name ASC";
 
@@ -29,22 +29,28 @@ public class CategoryRepository {
     public Category mapRowToCategory(ResultSet rs, int rowNum) throws SQLException {
         return new Category(
                 rs.getInt("id"),
-                rs.getString("name"),
-                rs.getString("description"));
+                rs.getString("name"));
+    }
+
+    public Category findByName(String name) {
+        List<Category> categories = jdbcTemplate.query(
+                "SELECT id, name FROM category WHERE LOWER(name) = LOWER(?)",
+                this::mapRowToCategory, name);
+        return categories.isEmpty() ? null : categories.get(0);
     }
 
     public Category findById(Integer id) {
         List<Category> categories = jdbcTemplate.query(
-                "SELECT id, name, description FROM category WHERE id = ?",
+                "SELECT id, name FROM category WHERE id = ?",
                 this::mapRowToCategory, id);
         return categories.isEmpty() ? null : categories.get(0);
     }
 
     // Id pake serial
     public int insert(Category category) {
-        String sql = "INSERT INTO category (name, description)\n" + "VALUES (?, ?)";
+        String sql = "INSERT INTO category (name)\n" + "VALUES (?)";
 
-        int res = jdbcTemplate.update(sql, category.getName(), category.getDescription());
+        int res = jdbcTemplate.update(sql, category.getName());
 
         return res;
     }
@@ -58,6 +64,20 @@ public class CategoryRepository {
         int res = jdbcTemplate.update(sql, id);
 
         return res;
+    }
+
+    public boolean existsByNameExceptId(String name, Integer id) {
+        Boolean exists = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM category "
+                        + "WHERE id <> ? AND LOWER(TRIM(name)) = LOWER(TRIM(?)))",
+                Boolean.class, id, name);
+        return Boolean.TRUE.equals(exists);
+    }
+
+    public int update(Category category) {
+        return jdbcTemplate.update(
+                "UPDATE category SET name = ? WHERE id = ?",
+                category.getName(), category.getId());
     }
 
     // Cek agar pas insert tidak ada duplikat, meskipun di db udah di set unik
@@ -75,7 +95,7 @@ public class CategoryRepository {
     public List<Category> findCategories(String keyword, boolean ascending, int page, int pageSize) {
         int offset = (page - 1) * pageSize;
 
-        String sql = "SELECT id, name, description\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)\n" +
+        String sql = "SELECT id, name\n" + "FROM category\n" + "WHERE LOWER(name) LIKE LOWER(?)\n" +
                 "ORDER BY name " + (ascending ? "ASC" : "DESC") + "\n" + "LIMIT ? OFFSET ?";
 
         List<Category> list = jdbcTemplate.query(

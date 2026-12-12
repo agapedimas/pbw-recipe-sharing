@@ -45,6 +45,20 @@ public class AccountRepository {
         return account;
     }
 
+    public Account findByAccountId(int accountId) {
+        // Query to find by account ID
+        String sql = "SELECT * FROM account WHERE id = ? LIMIT 1";
+        List<Account> results = jdbcTemplate.query(sql, this::mapRowToAccount, accountId);
+        Optional<Account> optionalAccount = results.size() == 0 ? Optional.empty() : Optional.of(results.get(0));
+
+        if (optionalAccount.isEmpty()) {
+            return null;
+        }
+
+        Account account = optionalAccount.get();
+        return account;
+    }
+
     public Account findByUsername(String username) {
         // Query to find by Username
         String sql = "SELECT * FROM account WHERE username = ?";
@@ -57,6 +71,21 @@ public class AccountRepository {
 
         Account account = optionalAccount.get();
         return account;
+    }
+
+    public boolean profileUsernameOrEmailExists(String username, String email, int accountId) {
+        Boolean exists = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM account "
+                        + "WHERE id <> ? AND (LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)))",
+                Boolean.class, accountId, username, email);
+        return Boolean.TRUE.equals(exists);
+    }
+
+    public int updateProfile(int accountId, String name, String username,
+            String email, String phone, String bio, byte[] picture) {
+        return jdbcTemplate.update(
+                "UPDATE account SET name = ?, username = ?, email = ?, phone = ?, bio = ?, picture = ? WHERE id = ?",
+                name, username, email, phone, bio, picture, accountId);
     }
 
     public boolean usernameOrEmailExists(String username, String email) {

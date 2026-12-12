@@ -1,7 +1,7 @@
 <html th:fragment="layout(content)">
-    <head th:replace="~{fragments/head :: head}"></head>
+    <head th:replace="~{fragments/dashboard/head.fragment :: head}"></head>
     <body>
-        <nav th:replace="~{fragments/sidebar :: sidebar}"></nav>
+        <nav th:replace="~{fragments/dashboard/sidebar.fragment :: sidebar}"></nav>
         <main>
             <th:block th:replace="${content}"></th:block>
         </main>

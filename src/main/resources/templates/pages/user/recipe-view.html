@@ -1,32 +1,70 @@
 <!DOCTYPE html>
-<html th:replace="~{layout :: layout(~{::content})}">
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <h1 th:text="${recipe.title}">Recipe</h1>
-    <div th:if="${canEditRecipe}">
-        <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}">Edit recipe</a>
-        <form th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post">
-            <button type="submit">Delete recipe</button>
-        </form>
+    <header>
+        <div class="title">
+            <h1>Recipe</h1>
+        </div>
+        <div class="toolbar">
+            <h2 th:text="${recipe.title}"></h2>
+            <form th:if="${canEditRecipe}" th:action="@{/user/recipes/{id}/edit(id=${recipe.id})}" method="get">
+                <button>
+                    <span class="icon">&#xe70f;</span>
+                    <span>Edit</span>
+                </button>
+            </form>
+            <form th:if="${canEditRecipe}" th:action="@{/user/recipes/{id}/delete(id=${recipe.id})}" method="post">
+                <button type="submit">
+                    <span class="icon">&#xe74d;</span>
+                    <span>Delete</span>
+                </button>
+            </form>
+        </div>
+    </header>
+    <div id="recipeView">
+        <div class="content">
+            <section class="author">
+                <b>Author</b>
+                <a th:href="@{|/user/profile/${recipe.account.username}|}">
+                    <img th:src="@{|/pp/${recipe.account.id}|}" th:alt="${recipe.account.name}">
+                    <span class="name" th:text="${recipe.account.name}"></span>
+                </a>
+            </section>
+            <section class="description" th:if="${recipe.description != null}">
+                <b>Description</b>
+                <span th:text="${recipe.description}"></span>
+            </section>
+            <section class="ingredients" th:if="${recipe.ingredients.size() > 0}">
+                <b>Ingredients</b>
+                <ul>
+                    <li th:each="ingredient : ${recipe.ingredients}">
+                        <span class="name" th:text="${ingredient.name}"></span>
+                        <span class="quantity">
+                            <span th:if="${ingredient.quantity != null}" th:text="${ingredient.quantity}"></span>
+                            <span th:if="${ingredient.unit != null}" th:text="${ingredient.unit}"></span>
+                        </span>
+                        <span class="notes" th:if="${ingredient.notes != null}" th:text="${ingredient.notes}"></span>
+                    </li>
+                </ul>
+            </section>
+            <section class="instructions">
+                <b>Instructions</b>
+                <span th:text="${recipe.instructions}"></span>
+            </section>
+            <section class="categories" th:if="${recipe.categories.size() > 0}">
+                <b>Categories</b>
+                <ul th:each="category : ${recipe.categories}">
+                    <a class="link" th:href="@{|/user/recipes/category/${category.id}|}">
+                        <li th:text="${category.name}"></li>
+                    </a>
+                </ul>
+            </section>
+        </div>
+        <img class="thumbnail" th:if="${recipe.pictureBase64 != null}"
+            th:src="|data:image/*;base64,${recipe.pictureBase64}|"
+            th:alt="${recipe.title}">
     </div>
-    <img th:if="${recipe.pictureBase64 != null}"
-         th:src="|data:image/*;base64,${recipe.pictureBase64}|"
-         th:alt="${recipe.title}">
-    <p th:if="${recipe.description != null}" th:text="${recipe.description}"></p>
-    <pre th:text="${recipe.instructions}"></pre>
-    <h2>Categories</h2>
-    <ul>
-        <li th:each="category : ${recipe.categories}" th:text="${category.name}"></li>
-    </ul>
-    <h2>Ingredients</h2>
-    <ul>
-        <li th:each="ingredient : ${recipe.ingredients}">
-            <span th:text="${ingredient.ingredientName}"></span>
-            <span th:if="${ingredient.quantity != null}" th:text="${ingredient.quantity}"></span>
-            <span th:if="${ingredient.unit != null}" th:text="${ingredient.unit}"></span>
-            <span th:if="${ingredient.notes != null}" th:text="${ingredient.notes}"></span>
-        </li>
-    </ul>
 </th:block>
 
 </html>

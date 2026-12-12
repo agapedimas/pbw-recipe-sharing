@@ -58,8 +58,8 @@ public class SecurityConfig {
                         .failureUrl("/signin?error")
                         .permitAll())
                 .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/signin?logout")
+                        .logoutUrl("/signout")
+                        .logoutSuccessUrl("/signin?signout")
                         .permitAll());
         return http.build();
     }

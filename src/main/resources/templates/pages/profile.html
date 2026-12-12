@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <header>
+        <div class="title"></div>
+        <div class="toolbar">
+            <h1>Profile</h1>
+            <a th:if="${account.id == accountId and isAdmin}" href="/admin/profile/edit">
+                <button type="button">
+                    <span class="icon">&#xe70f;</span>
+                    <span>Edit</span>
+                </button>
+            </a>
+            <a th:if="${account.id == accountId and !isAdmin}"
+               th:href="@{/user/profile/{username}/edit(username=${account.username})}">
+                <button type="button">
+                    <span class="icon">&#xe70f;</span>
+                    <span>Edit</span>
+                </button>
+            </a>
+        </div>
+    </header>
+
+    <div id="profileView">
+        <section class="card">
+            <img th:src="@{|/pp/${account.id}|}">
+            <div class="text">
+                <span class="name" th:text="${account.name}"></span>
+                <span class="username" th:text="${account.username}"></span>
+                <form th:if="${account.id == accountId}" th:action="@{/signout}" method="POST">
+                    <button type="submit">
+                        <span class="icon">&#xf3b1;</span>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section th:if="${account.bio != null}">
+            <h2>Bio</h2>
+            <div class="bio" th:text="${account.bio}"></div>
+        </section>
+
+        <section th:if="${recipes != null}">
+            <h2>Recipes</h2>
+            <th:block th:if="${recipes != null}">
+                <ul th:replace="~{fragments/dashboard/recipe.fragment :: recipe-list(${recipes})}"></ul>
+            </th:block> 
+        </section>
+    </div>
+
+</th:block>
+
+</html>

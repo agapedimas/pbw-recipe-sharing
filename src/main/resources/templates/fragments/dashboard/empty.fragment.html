@@ -1,0 +1,13 @@
+<div th:fragment="empty(emptyTitle, emptyMessage, keyword)" class="empty">
+
+    <th:block th:if="${keyword != null and keyword != ''}">
+        <div class="title">No Results Found</div>
+        <div class="message">Try a new search.</div>
+    </th:block>
+
+    <th:block th:unless="${keyword != null and keyword != ''}">
+        <div class="title" th:text="${emptyTitle}"></div>
+        <div class="message" th:text="${emptyMessage}"></div>
+    </th:block>
+
+</div>

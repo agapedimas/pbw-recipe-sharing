@@ -2,14 +2,12 @@ nav {
     display: grid;
     grid-template-areas: 
         "branding"
-        "search"
         "main-list"
         "separator-1"
         "category-list"
         "separator-2"
         "footer-list";
     grid-auto-rows: 
-        max-content 
         max-content 
         max-content 
         auto 
@@ -33,6 +31,7 @@ nav {
         font-size: 0.9em;
         align-content: start;
         overflow: auto;
+        animation: none;
     }
         nav li .title {
             padding: var(--padding-small) var(--padding-small) 10px;
@@ -52,11 +51,18 @@ nav {
             text-decoration: none;
             color: var(--text);
         }
-        nav li a:has(.icon) {
+        nav li a:has(.icon),
+        nav li a:has(img) {
             grid-auto-columns: 2ch auto;
         }
             nav li a .icon {
                 font-size: 1.15em;
+            }
+            nav li a img {
+                width: 24px;
+                height: 24px;
+                border-radius: 100%;
+                transform: translateX(-4px);
             }
         nav li a:hover {
             background-color: var(--overlay);

@@ -37,22 +37,23 @@
     box-sizing: border-box;
 }
 
-body {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 320px auto;
-    font-family: var(--font-primary);
-    font-weight: 400;
-    color: var(--text);
-    background-color: var(--darkest);
-    margin: 0;
-    --padding: 30px;
-    --padding-small: 20px;
-    --header-height: 60px;
-    height: 100vh;
-}
-
 h1, h2, h3, h4, h5, h6 {
     font-weight: 200;
     margin: 0;
+}
+
+a {
+    text-decoration: none;
+}
+
+a.link {
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--accent-lighter);
+    }
+    &:active {
+        color: #888;
+    }
 }

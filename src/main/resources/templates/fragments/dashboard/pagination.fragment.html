@@ -1,0 +1,29 @@
+<div th:fragment="pagination(baseUrl, currentPage, totalPages)"
+     th:if="${totalPages > 1}"
+     class="pagination">
+
+    <th:block th:if="${currentPage > 1}">
+        <a class="link"
+           th:href="@{|${baseUrl}${#strings.contains(baseUrl, '?') ? '&' : '?'}page=${currentPage - 1}|}">
+            Previous
+        </a>
+    </th:block>
+
+    <th:block th:unless="${currentPage > 1}">
+        <span class="disabled">Previous</span>
+    </th:block>
+
+    <span th:text="|Page ${currentPage} of ${totalPages}|">Page</span>
+
+    <th:block th:if="${currentPage < totalPages}">
+        <a class="link"
+           th:href="@{|${baseUrl}${#strings.contains(baseUrl, '?') ? '&' : '?'}page=${currentPage + 1}|}">
+            Next
+        </a>
+    </th:block>
+
+    <th:block th:unless="${currentPage < totalPages}">
+        <span class="disabled">Next</span>
+    </th:block>
+
+</div>

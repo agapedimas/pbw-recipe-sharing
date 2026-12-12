@@ -1,39 +1,57 @@
 <!DOCTYPE html>
-<html th:replace="~{layout :: layout(~{::content})}">
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <h1>Account management</h1>
-    <form th:action="@{/admin/accounts}" method="get">
-        <label for="keyword">Search username or name</label>
-        <input id="keyword" type="search" name="keyword" th:value="${keyword}">
-        <label for="sortBy">Sort by</label>
-        <select id="sortBy" name="sortBy">
-            <option value="username" th:selected="${sortBy == 'username'}">Username</option>
-            <option value="name" th:selected="${sortBy == 'name'}">Full name</option>
-        </select>
-        <select name="ascending">
-            <option value="true" th:selected="${ascending}">Ascending</option>
-            <option value="false" th:selected="${!ascending}">Descending</option>
-        </select>
-        <button type="submit">Apply</button>
-    </form>
-    <table>
-        <thead><tr><th>Username</th><th>Full name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
-        <tbody>
-            <tr th:each="account : ${accounts}">
-                <td th:text="${account.username}"></td>
-                <td th:text="${account.name}"></td>
-                <td th:text="${account.email}"></td>
-                <td th:text="${account.role}"></td>
-                <td><form th:action="@{/admin/accounts/{id}/delete(id=${account.id})}" method="post"><button type="submit">Delete</button></form></td>
-            </tr>
-        </tbody>
-    </table>
-    <div th:if="${totalPages > 1}" class="pagination" aria-label="Account pages">
-        <a th:if="${currentPage > 1}" th:href="@{/admin/accounts(keyword=${keyword}, sortBy=${sortBy}, ascending=${ascending}, page=${currentPage - 1})}">Previous</a>
-        <span th:text="|Page ${currentPage} of ${totalPages}|">Page</span>
-        <a th:if="${currentPage < totalPages}" th:href="@{/admin/accounts(keyword=${keyword}, sortBy=${sortBy}, ascending=${ascending}, page=${currentPage + 1})}">Next</a>
-    </div>
+    <header>
+        <div class="toolbar">
+            <h1>Manage Account</h1>
+            <form class="filter" th:action="@{/admin/accounts}" method="get">
+                <input name="keyword" type="search" placeholder="Search name or username"th:value="${keyword}">
+                <label for="sortBy">Sort by</label>
+                <select name="sortBy">
+                    <option value="username" th:selected="${sortBy == 'username'}">Username</option>
+                    <option value="name" th:selected="${sortBy == 'name'}">Full name</option>
+                </select>
+                <select name="ascending">
+                    <option value="true" th:selected="${ascending}">Ascending</option>
+                    <option value="false" th:selected="${!ascending}">Descending</option>
+                </select>
+                <button type="submit">Apply</button>
+            </form>
+        </div>
+    </header>
+
+        <ul id="accountList">
+            <li th:each="account : ${accounts}">
+                <img th:src="@{|/pp/${account.id}|}">
+                <div class="name-group">
+                    <span class="name" th:text="${account.name}"></span>
+                    <span class="username" th:text="${account.username}"></span>
+                </div>
+                <span th:text="${account.email}"></span>
+                <span th:text="${account.phone}"></span>
+                <td>
+                    <form th:action="@{/admin/accounts/delete/{id}(id=${account.id})}" method="post">
+                        <button type="submit" class="icon">&#xe74d;</button>
+                    </form>
+                </td>
+            </li>
+        </ul>
+
+        <th:block th:if="${#lists.isEmpty(accounts)}">
+            <div th:replace="~{fragments/dashboard/empty.fragment :: empty(
+                'No Accounts Yet',
+                'You are the only one here.',
+                ${keyword}
+            )}"></div>
+        </th:block>
+    
+        <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
+            @{/admin/accounts(keyword=${keyword}, sortBy=${sortBy}, ascending=${ascending})},
+            ${currentPage},
+            ${totalPages}
+        )}"></div>
+
 </th:block>
 
 </html>

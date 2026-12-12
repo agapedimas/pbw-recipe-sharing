@@ -8,19 +8,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class PageController {
 
-    @GetMapping({ "", "/home" })
-    public String homePage() {
-        return "pages/default/home";
+    @GetMapping({ "/" })
+    public String landingPage() {
+        return "pages/landing/home";
     }
 
     @GetMapping("/about")
     public String aboutPage() {
-        return "pages/default/about";
-    }
-
-    @GetMapping("/search")
-    public String searchPage(@RequestParam String query, Model model) {
-        model.addAttribute("query", query);
-        return "pages/default/search";
+        return "pages/landing/about";
     }
 }

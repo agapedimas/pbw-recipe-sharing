@@ -1,21 +1,26 @@
 <!DOCTYPE html>
-<html th:replace="~{auth :: auth(~{::content})}">
+<html th:replace="~{authentication.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <div class="panel">
-        <h1>Sign in</h1>
-        <p th:if="${loginError}" role="alert">Username or password is incorrect.</p>
-        <p th:if="${loggedOut}">You have signed out.</p>
-        <p th:if="${registered}">Account created. You can sign in now.</p>
-        <form th:action="@{/signin}" method="post">
-            <label for="username">Username</label>
-            <input id="username" type="text" name="username" autocomplete="username" required>
-            <label for="password">Password</label>
-            <input id="password" type="password" name="password" autocomplete="current-password" required>
+    <h1>Sign in</h1>
+    <form th:action="@{/signin}" method="post">
+        <div class="inputs">
+            <input id="username" type="text" name="username" placeholder="Username" autocomplete="username" required>
+            <input id="password" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+        </div>
+        <div class="errors">
+            <span th:if="${loginError}" role="alert">Username or password is incorrect.</span>
+            <span th:if="${loggedOut}">You have signed out.</span>
+            <span th:if="${registered}">Account created. You can sign in now.</span>
+        </div>
+        <div class="buttons">
             <button type="submit">Sign in</button>
-        </form>
-        <a href="/signup">Create an account</a>
-    </div>
+            <span class="suggestion">
+                No account?
+                <a href="/signup" class="link">Create an account</a>
+            </span>
+        </div>
+    </form>
 </th:block>
 
 </html>

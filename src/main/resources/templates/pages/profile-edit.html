@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <header>
+        <div class="title">
+            <a th:if="${isAdmin}" href="/admin/profile">
+                <button class="back"></button>
+            </a>
+            <a th:unless="${isAdmin}" th:href="@{/user/profile/{username}(username=${accountUsername})}">
+                <button class="back"></button>
+            </a>
+            <h1>Edit Profile</h1>
+        </div>
+    </header>
+
+    <p class="form-error" th:if="${formError != null}" th:text="${formError}" role="alert"></p>
+
+    <form id="profileForm" th:object="${profile}"
+          th:action="${isAdmin} ? @{/admin/profile/edit} : @{/user/profile/{username}/edit(username=${accountUsername})}"
+          method="post" enctype="multipart/form-data">
+        <section class="profile-picture-section">
+            <img class="profile-picture-preview" th:src="@{|/pp/${account.id}|}" alt="Current profile picture">
+            <label for="pictureFile">Change picture</label>
+            <input id="pictureFile" type="file" name="pictureFile"
+                   accept="image/png,image/jpeg,image/gif">
+            <small>PNG, JPEG, or GIF. The picture is saved as PNG. Maximum size: 5 MB.</small>
+        </section>
+
+        <section>
+            <label for="name">Full name</label>
+            <input id="name" type="text" th:field="*{name}" maxlength="255" required>
+            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+        </section>
+
+        <section>
+            <label for="username">Username</label>
+            <input id="username" type="text" th:field="*{username}" maxlength="255" required>
+            <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+        </section>
+
+        <section>
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}" maxlength="255" required>
+            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        </section>
+
+        <section>
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" th:field="*{phone}" maxlength="32" required>
+            <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+        </section>
+
+        <section>
+            <label for="bio">Bio</label>
+            <textarea id="bio" th:field="*{bio}" rows="5" placeholder="Tell people a little about yourself"></textarea>
+        </section>
+
+        <div class="profile-form-actions">
+            <button type="submit">Save Changes</button>
+        </div>
+    </form>
+</th:block>
+
+</html>
