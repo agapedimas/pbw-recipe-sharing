@@ -45,15 +45,11 @@ public class RecipeRepository {
     }
 
     private List<RecipeIngredient> findIngredientsByRecipeId(Integer recipeId) {
-        String sql = "SELECT i.id AS ingredient_id, i.name AS ingredient_name,\n"
-                + "       ri.quantity, ri.unit, ri.notes\n"
-                + "FROM recipe_ingredient ri\n"
-                + "JOIN ingredient i ON i.id = ri.ingredient_id\n"
-                + "WHERE ri.recipe_id = ?\n"
-                + "ORDER BY i.name ASC";
+        String sql = "SELECT recipe_id, name, quantity, unit, notes "
+                + "FROM recipe_ingredient WHERE recipe_id = ? ORDER BY name ASC";
         return jdbcTemplate.query(sql, (rs, rowNum) -> new RecipeIngredient(
-                rs.getInt("ingredient_id"),
-                rs.getString("ingredient_name"),
+                rs.getInt("recipe_id"),
+                rs.getString("name"),
                 rs.getBigDecimal("quantity"),
                 rs.getString("unit"),
                 rs.getString("notes")), recipeId);
@@ -81,13 +77,13 @@ public class RecipeRepository {
         if (ingredients == null) {
             return;
         }
-        String sql = "INSERT INTO recipe_ingredient (recipe_id, ingredient_id, quantity, unit, notes)\n"
+        String sql = "INSERT INTO recipe_ingredient (recipe_id, name, quantity, unit, notes) "
                 + "VALUES (?, ?, ?, ?, ?)";
         for (RecipeIngredient ingredient : ingredients) {
-            if (ingredient != null && ingredient.getIngredientId() != null) {
+            if (ingredient != null && ingredient.getName() != null && !ingredient.getName().isBlank()) {
                 jdbcTemplate.update(sql,
                         recipeId,
-                        ingredient.getIngredientId(),
+                        ingredient.getName().trim(),
                         ingredient.getQuantity(),
                         ingredient.getUnit(),
                         ingredient.getNotes());

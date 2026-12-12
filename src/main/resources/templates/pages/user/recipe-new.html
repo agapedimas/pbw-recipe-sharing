@@ -18,6 +18,29 @@
         <label for="pictureFile">Food photo</label>
         <input id="pictureFile" type="file" name="pictureFile" accept="image/*">
         <img th:if="${recipe.pictureBase64 != null}" th:src="|data:image/*;base64,${recipe.pictureBase64}|" alt="Current recipe photo" width="240">
+        <fieldset class="ingredient-editor">
+            <legend>Ingredients</legend>
+            <div id="ingredientRows">
+                <div class="ingredient-row" th:each="ingredient, status : *{ingredients}">
+                    <label th:for="|ingredient-name-${status.index}|">Name</label>
+                    <input class="ingredient-name" th:id="|ingredient-name-${status.index}|"
+                           type="text" name="ingredientNames" maxlength="255"
+                           th:value="${ingredient.name}" placeholder="e.g. Flour">
+                    <label th:for="|ingredient-quantity-${status.index}|">Quantity</label>
+                    <input th:id="|ingredient-quantity-${status.index}|" type="number" name="quantities"
+                           min="0.01" max="99999999.99" step="0.01" th:value="${ingredient.quantity}"
+                           placeholder="e.g. 250">
+                    <label th:for="|ingredient-unit-${status.index}|">Unit</label>
+                    <input th:id="|ingredient-unit-${status.index}|" type="text" name="units"
+                           maxlength="50" th:value="${ingredient.unit}" placeholder="g, ml, tbsp">
+                    <label th:for="|ingredient-notes-${status.index}|">Notes</label>
+                    <input th:id="|ingredient-notes-${status.index}|" type="text" name="notes"
+                           maxlength="255" th:value="${ingredient.notes}" placeholder="Optional">
+                    <button class="remove-ingredient" type="button" aria-label="Remove ingredient">−</button>
+                </div>
+            </div>
+            <button id="addIngredient" type="button">+ Add ingredient</button>
+        </fieldset>
         <fieldset>
             <legend>Categories</legend>
             <label th:each="category : ${categories}">
@@ -28,6 +51,7 @@
         </fieldset>
         <button type="submit" th:text="${editing ? 'Save changes' : 'Add recipe'}">Add recipe</button>
     </form>
+    <script src="/js/recipe-form.js"></script>
 </th:block>
 
 </html>

@@ -6,6 +6,7 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -24,7 +25,6 @@ import com.mahasigma.recipe.account.Account;
 import com.mahasigma.recipe.account.AccountRepository;
 import com.mahasigma.recipe.category.Category;
 import com.mahasigma.recipe.category.CategoryRepository;
-import com.mahasigma.recipe.ingredient.IngredientRepository;
 
 import jakarta.validation.Valid;
 
@@ -35,16 +35,14 @@ public class RecipeController {
     private final RecipeRepository recipeRepository;
     private final CategoryRepository categoryRepository;
     private final AccountRepository accountRepository;
-    private final IngredientRepository ingredientRepository;
 
 
     //constructor 
     public RecipeController(RecipeRepository recipeRepository, CategoryRepository categoryRepository,
-            AccountRepository accountRepository, IngredientRepository ingredientRepository) {
+            AccountRepository accountRepository) {
         this.recipeRepository = recipeRepository;
         this.categoryRepository = categoryRepository;
         this.accountRepository = accountRepository;
-        this.ingredientRepository = ingredientRepository;
     }
 
 
@@ -73,7 +71,6 @@ public class RecipeController {
         }
         model.addAttribute("recipe", recipe);
         model.addAttribute("categories", categoryRepository.findAll());
-        model.addAttribute("allIngredients", ingredientRepository.findAll());
         model.addAttribute("selectedCategoryIds", selectedCategoryIds == null ? List.of() : selectedCategoryIds);
         model.addAttribute("editing", editing);
         if (formError != null) {
@@ -97,31 +94,29 @@ public class RecipeController {
 
     //membuat input menjadi list object recipeingredient
     private List<RecipeIngredient> toIngredients(
-            List<Integer> ingredientIds,
+            Integer recipeId,
+            List<String> names,
             List<BigDecimal> quantities,
             List<String> units,
             List<String> notes) {
         List<RecipeIngredient> ingredients = new ArrayList<>();
-        if (ingredientIds == null) {
+        if (names == null) {
             return ingredients;
         }
         //jika pengguna memasukan 2 ingredient yang sama tidak akan error
-        Set<Integer> seenIds = new HashSet<>();
-        for (int i = 0; i < ingredientIds.size(); i++) {
-            Integer ingredientId = ingredientIds.get(i);
-            if (ingredientId == null || !seenIds.add(ingredientId)) {
+        Set<String> seenNames = new HashSet<>();
+        for (int i = 0; i < names.size(); i++) {
+            String ingredientName = names.get(i) == null ? "" : names.get(i).trim();
+            if (ingredientName.isEmpty()
+                    || !seenNames.add(ingredientName.toLowerCase(Locale.ROOT))) {
                 continue;
             }
             BigDecimal quantity = (quantities != null && i < quantities.size()) ? quantities.get(i) : null;
-            //kuantitas tidak boleh 0 atau negatif mengikuti sql
-            if (quantity != null && quantity.compareTo(BigDecimal.ZERO) <= 0) {
-                quantity = null;
-            }
-            String unit = (units != null && i < units.size() && !units.get(i).trim().isEmpty())
-                    ? units.get(i).trim() : null;
-            String note = (notes != null && i < notes.size() && !notes.get(i).trim().isEmpty())
-                    ? notes.get(i).trim() : null;
-            ingredients.add(new RecipeIngredient(ingredientId, null, quantity, unit, note));
+            String unit = (units != null && i < units.size() && units.get(i) != null
+                    && !units.get(i).trim().isEmpty()) ? units.get(i).trim() : null;
+            String note = (notes != null && i < notes.size() && notes.get(i) != null
+                    && !notes.get(i).trim().isEmpty()) ? notes.get(i).trim() : null;
+            ingredients.add(new RecipeIngredient(recipeId, ingredientName, quantity, unit, note));
         }
         return ingredients;
     }
@@ -176,7 +171,7 @@ public class RecipeController {
     public String createRecipe(@Valid @ModelAttribute("recipe") Recipe recipe,
             BindingResult bindingResult,
             @RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds,
-            @RequestParam(name = "ingredientIds", required = false) List<Integer> ingredientIds,
+            @RequestParam(name = "ingredientNames", required = false) List<String> ingredientNames,
             @RequestParam(name = "quantities", required = false) List<BigDecimal> quantities,
             @RequestParam(name = "units", required = false) List<String> units,
             @RequestParam(name = "notes", required = false) List<String> notes,
@@ -185,7 +180,7 @@ public class RecipeController {
         Account account = currentAccount(principal);
         recipe.setAccountId(account.getId());
         recipe.setCategories(toCategories(categoryIds));
-        recipe.setIngredients(toIngredients(ingredientIds, quantities, units, notes));
+        recipe.setIngredients(toIngredients(recipe.getId(), ingredientNames, quantities, units, notes));
         try {
             if (pictureFile != null && !pictureFile.isEmpty()) {
                 recipe.setPicture(pictureFile.getBytes());
@@ -225,7 +220,7 @@ public class RecipeController {
             @Valid @ModelAttribute("recipe") Recipe recipe,
             BindingResult bindingResult,
             @RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds,
-            @RequestParam(name = "ingredientIds", required = false) List<Integer> ingredientIds,
+            @RequestParam(name = "ingredientNames", required = false) List<String> ingredientNames,
             @RequestParam(name = "quantities", required = false) List<BigDecimal> quantities,
             @RequestParam(name = "units", required = false) List<String> units,
             @RequestParam(name = "notes", required = false) List<String> notes,
@@ -239,7 +234,7 @@ public class RecipeController {
         recipe.setId(recipeId);
         recipe.setAccountId(existing.getAccountId());
         recipe.setCategories(toCategories(categoryIds));
-        recipe.setIngredients(toIngredients(ingredientIds, quantities, units, notes));
+        recipe.setIngredients(toIngredients(recipeId, ingredientNames, quantities, units, notes));
         //pake foto lama kalo user ga ngasih foto
         if (pictureFile == null || pictureFile.isEmpty()) {
             recipe.setPicture(existing.getPicture());

@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RecipeIngredient {
-    private Integer ingredientId;
-    private String ingredientName;
+    private Integer recipeId;
+    private String name;
     private BigDecimal quantity;
     private String unit;
     private String notes;
