@@ -47,12 +47,18 @@ public class RecipeRepository {
     private List<RecipeIngredient> findIngredientsByRecipeId(Integer recipeId) {
         String sql = "SELECT recipe_id, name, quantity, unit, notes "
                 + "FROM recipe_ingredient WHERE recipe_id = ? ORDER BY name ASC";
-        return jdbcTemplate.query(sql, (rs, rowNum) -> new RecipeIngredient(
-                rs.getInt("recipe_id"),
-                rs.getString("name"),
-                rs.getBigDecimal("quantity"),
-                rs.getString("unit"),
-                rs.getString("notes")), recipeId);
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            java.math.BigDecimal quantity = rs.getBigDecimal("quantity");
+            if (quantity != null && quantity.stripTrailingZeros().scale() <= 0) {
+                quantity = quantity.setScale(0);
+            }
+            return new RecipeIngredient(
+                    rs.getInt("recipe_id"),
+                    rs.getString("name"),
+                    quantity,
+                    rs.getString("unit"),
+                    rs.getString("notes"));
+        }, recipeId);
     }
 
     private void loadRelationships(Recipe recipe) {

@@ -112,6 +112,9 @@ public class RecipeController {
                 continue;
             }
             BigDecimal quantity = (quantities != null && i < quantities.size()) ? quantities.get(i) : null;
+            if (quantity != null && quantity.compareTo(BigDecimal.ZERO) <= 0) {
+                quantity = null;
+            }
             String unit = (units != null && i < units.size() && units.get(i) != null
                     && !units.get(i).trim().isEmpty()) ? units.get(i).trim() : null;
             String note = (notes != null && i < notes.size() && notes.get(i) != null
