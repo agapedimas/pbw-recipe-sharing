@@ -63,14 +63,16 @@ header {
         grid-auto-columns: max-content auto;
         gap: 10px;
     }
+        header .toolbar > *:not(:first-child) {
+            height: 2.25em;
+            justify-self: end;
+            align-self: self-end;
+        }
         header .toolbar .filter {
             display: grid;
             grid-auto-flow: column;
             grid-auto-columns: max-content;
             gap: 7px;
-            justify-self: end;
-            height: 2.25em;
-            align-self: self-end;
         }
 
 

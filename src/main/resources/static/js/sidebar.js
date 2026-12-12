@@ -25,12 +25,6 @@ function searchKeyDown(event) {
         location.href = "/search?query=" + encodeURIComponent(this.value);
 }
 
-function signOut() {
-    const submitSignOutButton = document.getElementById("submitSignOutButton");
-    submitSignOutButton.click();
-}
-
-const signOutItem = document.getElementById("signOutItem");
 const navigationItems = [
     ...document.querySelectorAll("#sidebarMainList a"),
     ...document.querySelectorAll("#sidebarCategoryList a"),
@@ -38,4 +32,3 @@ const navigationItems = [
 ];
 
 setActiveState(navigationItems);
-signOutItem.onclick = signOut;

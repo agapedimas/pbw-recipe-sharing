@@ -12,11 +12,7 @@
                     <span class="description" th:if="${recipe.description != null}" th:text="${recipe.description}"></span>
                 </div>
                 <div class="author">
-                    <div class="picture">
-                        <img th:if="${recipe.account.pictureBase64 != null}"
-                        th:src="|data:image/*;base64,${recipe.account.pictureBase64}|"
-                        th:alt="${recipe.account.name}">
-                    </div>
+                    <img class="picture" th:src="@{|/pp/${recipe.account.id}|}" th:alt="${recipe.account.name}">
                     <span class="name" th:text="${recipe.account.name}"></span>
                 </div>
             </li>

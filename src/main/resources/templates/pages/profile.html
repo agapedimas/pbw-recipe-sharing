@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <header>
+        <div class="title"></div>
+        <div class="toolbar">
+            <h1>Profile</h1>
+            <a th:if="${account.id == accountId}" th:href="@{isAdmin == true ? |/pp/${account.id}| : |/user/profile/${account.username}/edit|}">
+                <button>
+                    <span class="icon">&#xe70f;</span>
+                    <span>Edit</span>
+                </button>
+            </a>
+        </div>
+    </header>
+
+    <div class="card">
+        <img th:src="@{|/pp/${account.id}|}">
+        <span class="name" th:text="${account.name}"></span>
+        <span class="username" th:text="${account.username}"></span>
+        <div class="bio" th:text="${account.bio}"></div>
+    </div>
+
+    <form th:if="${account.id == accountId}" th:action="@{/signout}" method="POST">
+        <button type="submit">
+            <span class="icon">&#xf3b1;</span>
+            <span>Sign Out</span>
+        </button>
+    </form>
+
+</th:block>
+
+</html>

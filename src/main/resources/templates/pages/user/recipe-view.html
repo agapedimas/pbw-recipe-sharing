@@ -26,15 +26,10 @@
         <div class="content">
             <section class="author">
                 <b>Author</b>
-                <div>
-                    <div class="picture">
-                        <img 
-                            th:if="${recipe.account.pictureBase64 != null}"
-                            th:src="|data:image/*;base64,${recipe.account.pictureBase64}|"
-                            th:alt="${recipe.account.name}">
-                    </div>
+                <a th:href="@{|/user/profile/${recipe.account.username}|}">
+                    <img th:src="@{|/pp/${recipe.account.id}|}" th:alt="${recipe.account.name}">
                     <span class="name" th:text="${recipe.account.name}"></span>
-                </div>
+                </a>
             </section>
             <section class="description" th:if="${recipe.description != null}">
                 <b>Description</b>
@@ -66,7 +61,7 @@
                 </ul>
             </section>
         </div>
-        <img th:if="${recipe.pictureBase64 != null}"
+        <img class="thumbnail" th:if="${recipe.pictureBase64 != null}"
             th:src="|data:image/*;base64,${recipe.pictureBase64}|"
             th:alt="${recipe.title}">
     </div>

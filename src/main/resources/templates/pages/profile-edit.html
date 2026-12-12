@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html th:replace="~{dashboard.layout :: layout(~{::content})}">
+
+<th:block th:fragment="content">
+    <header>
+        <div class="title">
+            <h1>Edit Profile</h1>
+        </div>
+    </header>
+
+    <p th:if="${formError != null}" th:text="${formError}" role="alert"></p>
+
+    <form id="recipeForm"
+        th:action="${editing} ? @{/user/recipes/{id}(id=${recipe.id})} : @{/user/recipes}"
+        th:object="${recipe}" method="post" enctype="multipart/form-data">
+
+        <section>
+            <input class="title" name="title" placeholder="Recipe Title" type="text" th:field="*{title}" maxlength="255" required>
+            <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        </section>
+
+        <section>
+            <b>Description</b>
+            <textarea class="description" name="description" placeholder="Optional" th:field="*{description}" maxlength="100"></textarea>
+            <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+        </section>
+
+        <section>
+            <b>Instructions</b>
+            <textarea class="instructions" name="instructions" th:field="*{instructions}" required></textarea>
+            <p th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}"></p>
+        </section>
+
+        <section>
+            <b>Picture</b>
+            <input id="pictureFile" type="file" name="pictureFile" accept="image/*">
+            <img th:if="${recipe.pictureBase64 != null}" th:src="|data:image/*;base64,${recipe.pictureBase64}|" alt="Current recipe photo" width="240">
+        </section>
+
+        <section>
+            <b>Ingredients</b>
+            <ul class="ingredients" id="ingredientList">
+                <li th:each="ingredient, status : *{ingredients}">
+                    <div>
+                        <label th:for="|ingredient-name-${status.index}|">Name</label>
+                        <input class="ingredient-name" th:id="|ingredient-name-${status.index}|"
+                            type="text" name="ingredientNames" maxlength="255"
+                            th:value="${ingredient.name}" placeholder="e.g. Flour">
+                    </div>
+                    <div>
+                        <label th:for="|ingredient-quantity-${status.index}|">Quantity</label>
+                        <input th:id="|ingredient-quantity-${status.index}|" type="number" name="quantities"
+                               min="0.01" max="99999999.99" step="0.01" th:value="${ingredient.quantity}"
+                               placeholder="e.g. 250">
+                    </div>
+                    <div>
+                        <label th:for="|ingredient-unit-${status.index}|">Unit</label>
+                        <input th:id="|ingredient-unit-${status.index}|" type="text" name="units"
+                               maxlength="50" th:value="${ingredient.unit}" placeholder="g, ml, tbsp">
+                    </div>
+                    <div>
+                        <label th:for="|ingredient-notes-${status.index}|">Notes</label>
+                        <input th:id="|ingredient-notes-${status.index}|" type="text" name="notes"
+                               maxlength="255" th:value="${ingredient.notes}" placeholder="Optional">
+                    </div>
+                    <button class="remove-ingredient icon" type="button">&#xe738;</button>
+                </li>
+            </ul>
+            <button id="addIngredientButton" type="button">+ Add Ingredient</button>
+        </section>
+
+        <section>
+            <b>Categories</b>
+            <label th:each="category : ${categories}">
+                <label class="checkbox">
+                    <input 
+                        type="checkbox" 
+                        name="categoryIds" 
+                        th:value="${category.id}"
+                        th:checked="${selectedCategoryIds != null and selectedCategoryIds.contains(category.id)}">
+                    <span class="checkmark"></span>
+                </label>
+                <span th:text="${category.name}">Category</span>
+            </label>
+        </section>
+
+        <button type="submit" th:text="${editing ? 'Save Changes' : 'Add Recipe'}">Add recipe</button>
+    </form>
+    <script src="/js/recipe-form.js"></script>
+</th:block>
+
+</html>

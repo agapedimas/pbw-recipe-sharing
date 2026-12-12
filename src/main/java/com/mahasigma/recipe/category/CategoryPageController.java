@@ -1,5 +1,6 @@
 package com.mahasigma.recipe.category;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,27 +19,28 @@ public class CategoryPageController {
         this.recipeRepository = recipeRepository;
     }
 
-    @GetMapping("/user/recipes/category/{categoryId}")
+    @GetMapping("/user/recipes/category/{categoryName}")
+    @PreAuthorize("hasRole('USER')")
     public String showCategory(
-            @PathVariable Integer categoryId,
+            @PathVariable String categoryName,
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "true") boolean ascending,
             @RequestParam(defaultValue = "1") int page, 
             Model model
         ) {
-        Category category = categoryRepository.findById(categoryId);
+        Category category = categoryRepository.findByName(categoryName);
         if (category == null) {
             return "redirect:/recipes";
         }
         int pageSize = 16;
-        int totalRecipes = recipeRepository.count(keyword, categoryId);
+        int totalRecipes = recipeRepository.count(keyword, category.getId());
         int totalPages = (int) Math.ceil((double) totalRecipes / pageSize);
         page = totalPages == 0 ? 1 : Math.max(1, Math.min(page, totalPages));
         model.addAttribute("category", category);
 
         model.addAttribute("keyword", keyword);
         model.addAttribute("ascending", ascending);
-        model.addAttribute("recipes", recipeRepository.findRecipes(keyword, categoryId, ascending, page, pageSize));
+        model.addAttribute("recipes", recipeRepository.findRecipes(keyword, category.getId(), ascending, page, pageSize));
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalRecipes", totalRecipes);

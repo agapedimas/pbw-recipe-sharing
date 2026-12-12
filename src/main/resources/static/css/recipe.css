@@ -59,19 +59,14 @@ header .toolbar:has(h2) {
             padding: 0 20px 18px;
             gap: 10px;
         }
-            #recipeList li .author .picture {
+            #recipeList li .author img {
                 display: grid;
                 width: 24px;
                 height: 24px;
-                grid-auto-rows: 100%;
+                object-fit: cover;
                 border-radius: 100%;
                 background-color: #C3C3C3;
             }
-                #recipeList li .author .picture img {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                }
             #recipeList li .author .name {
                 font-size: 0.9em;
             }
@@ -82,11 +77,11 @@ header .toolbar:has(h2) {
     grid-auto-columns: auto;
     gap: 30px;
 }
-#recipeView:has(img) {
+#recipeView:has(.thumbnail) {
     grid-template-areas: "content img";
     grid-auto-columns: auto max-content;
 }
-    #recipeView img {
+    #recipeView .thumbnail {
         grid-area: img;
         width: 100%;
         max-width: 500px;
@@ -105,26 +100,21 @@ header .toolbar:has(h2) {
         #recipeView .content section.author {
             gap: 0.75em;
         }
-            #recipeView .content section.author > div {
+            #recipeView .content section.author > a {
                 display: grid;
                 grid-auto-flow: column;
                 grid-auto-columns: max-content auto;
                 color: black;
                 gap: 10px;
             }
-                #recipeView .content section.author > div .picture {
+                #recipeView .content section.author > a img {
                     display: grid;
                     width: 24px;
                     height: 24px;
-                    grid-auto-rows: 100%;
+                    object-fit: cover;
                     border-radius: 100%;
                     background-color: #C3C3C3;
                 }
-                    #recipeView .content section.author > div .picture img {
-                        width: 100%;
-                        height: 100%;
-                        object-fit: cover;
-                    }
                 #recipeList li .author .name {
                     font-size: 0.9em;
                 }
@@ -183,12 +173,12 @@ header .toolbar:has(h2) {
         grid-template-areas: 
             "content"
     }
-    #recipeView:has(img) {
+    #recipeView:has(.thumbnail) {
         grid-template-areas: 
             "img"
             "content"
     }
-        #recipeView img {
+        #recipeView .thumbnail {
             max-width: 100%;
             aspect-ratio: 16/9;
             background-color: #F5F5F5;

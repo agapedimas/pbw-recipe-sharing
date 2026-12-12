@@ -1,6 +1,6 @@
 <nav th:fragment="sidebar">
     <div class="branding">
-        <img src="/assets/logo_wordmark.svg" alt="Mahasigma Recipe"/>
+        <img src="/assets/logo-wordmark.svg" alt="Mahasigma Recipe"/>
     </div>
 
     <th:block th:if="${isAdmin == true}">
@@ -35,19 +35,20 @@
         <li id="sidebarCategoryList">
             <span class="title">Categories</span>
             <a th:each="category : ${navigationCategories}"
-            th:href="@{/user/recipes/category/{id}(id=${category.id})}">
+            th:href="@{/user/recipes/category/{name}(name=${#strings.toLowerCase(category.name)})}">
                 <span th:text="${category.name}">Category</span>
             </a>
         </li>
     </th:block>
 
     <li id="sidebarFooterList">
-        <a id="signOutItem">
-            <span class="icon">&#xf3b1;</span>
-            <span>Sign Out</span>
-            <form th:action="@{/signout}" method="post">
-                <button type="submit" id="submitSignOutButton">Sign Out</button>
-            </form>
+        <a th:if="${isAdmin == true}" href="/admin/profile">
+            <img th:src="@{|/pp/${accountId}|}">
+            <span class="name" th:text="${accountName}"></span>
+        </a>
+        <a th:if="${isAdmin == false}" th:href="@{/user/profile/{username}(username=${accountUsername})}">
+            <img th:src="@{|/pp/${accountId}|}">
+            <span class="name" th:text="${accountName}"></span>
         </a>
     </li>
 </nav>

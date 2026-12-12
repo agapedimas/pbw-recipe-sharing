@@ -3,11 +3,9 @@
 
 <th:block th:fragment="content">
     <header>
-        <div class="title">
-            <h1>Category</h1>
-        </div>
+        <div class="title"></div>
         <div class="toolbar">
-            <h2 th:text="${category.name}">Category</h2>
+            <h1 th:text="${category.name}">Category</h1>
             <div></div>
             <form class="filter" action="" method="get">
                 <input name="keyword" type="search" placeholder="Search" th:value="${keyword}"/>

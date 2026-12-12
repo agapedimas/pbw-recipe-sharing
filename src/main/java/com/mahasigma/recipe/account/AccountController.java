@@ -1,5 +1,11 @@
 package com.mahasigma.recipe.account;
 
+import java.net.URI;
+import java.security.Principal;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -91,5 +97,78 @@ public class AccountController {
     public String deleteAccount(@PathVariable Integer id) {
         accountRepository.deleteById(id);
         return "redirect:/admin/accounts";
+    }
+
+    @GetMapping("/user/profile/{username}")
+    @PreAuthorize("hasRole('USER')")
+    public String viewUserProfile(
+        @PathVariable String username,
+        Model model
+    ) {
+        Account account = accountRepository.findByUsername(username);
+        if (account == null) {
+            return "redirect:/user/home";
+        }
+        model.addAttribute(account);
+        return "pages/profile";
+    }
+
+    @GetMapping("/user/profile/{username}/edit")
+    @PreAuthorize("hasRole('USER')")
+    public String editUserProfile(
+        @PathVariable String username,
+        Principal principal,
+        Model model
+    ) {
+        Account account = currentAccount(principal);
+        if (account.getUsername().equals(username) == false) {
+            return "redirect:/user/profile/" + account.getUsername() + "/edit";
+        }
+        model.addAttribute(account);
+        return "pages/profile-edit";
+    }
+
+    @GetMapping("/admin/profile")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String viewAdminProfile(
+        Principal principal,
+        Model model
+    ) {
+        Account account = currentAccount(principal);
+        model.addAttribute(account);
+        return "pages/profile";
+    }
+
+    @GetMapping("/admin/profile/edit")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String editAdminProfile(
+        @PathVariable String username,
+        Principal principal,
+        Model model
+    ) {
+        Account account = currentAccount(principal);
+        model.addAttribute(account);
+        return "pages/profile-edit";
+    }
+
+    //mengambil data akun 
+    private Account currentAccount(Principal principal) {
+        return accountRepository.findByUsername(principal.getName());
+    }
+
+    @GetMapping("/pp/{id}")
+    public ResponseEntity<byte[]> getProfilePicture(@PathVariable Integer id) {
+        Account account = accountRepository.findByAccountId(id);
+        byte[] picture = account.getPicture();
+
+        if (picture == null || picture.length == 0) {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create("/assets/default-pp.png"))
+                .build();
+        }
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.IMAGE_PNG)
+            .body(picture);
     }
 }

@@ -33,6 +33,13 @@ public class CategoryRepository {
                 rs.getString("description"));
     }
 
+    public Category findByName(String name) {
+        List<Category> categories = jdbcTemplate.query(
+                "SELECT id, name, description FROM category WHERE LOWER(name) = LOWER(?)",
+                this::mapRowToCategory, name);
+        return categories.isEmpty() ? null : categories.get(0);
+    }
+
     public Category findById(Integer id) {
         List<Category> categories = jdbcTemplate.query(
                 "SELECT id, name, description FROM category WHERE id = ?",

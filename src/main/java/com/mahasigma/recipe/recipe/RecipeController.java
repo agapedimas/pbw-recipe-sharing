@@ -137,6 +137,7 @@ public class RecipeController {
 
     // User Route
     @GetMapping("/user/home")
+    @PreAuthorize("hasRole('USER')")
     public String showAllRecipes(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) Integer categoryId,
             @RequestParam(defaultValue = "true") boolean ascending,
@@ -148,6 +149,7 @@ public class RecipeController {
 
     //ke html recipes
     @GetMapping("/user/recipes")
+    @PreAuthorize("hasRole('USER')")
     public String showMyRecipes(@RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) Integer categoryId,
             @RequestParam(defaultValue = "true") boolean ascending,
@@ -161,6 +163,7 @@ public class RecipeController {
 
     //buat nampilin detail resep
     @GetMapping("/user/recipes/{recipeId}")
+    @PreAuthorize("hasRole('USER')")
     public String showRecipe(@PathVariable Integer recipeId, Principal principal, Model model) {
         Recipe recipe = recipeRepository.findById(recipeId);
         if (recipe == null) {

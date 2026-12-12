@@ -51,11 +51,18 @@ nav {
             text-decoration: none;
             color: var(--text);
         }
-        nav li a:has(.icon) {
+        nav li a:has(.icon),
+        nav li a:has(img) {
             grid-auto-columns: 2ch auto;
         }
             nav li a .icon {
                 font-size: 1.15em;
+            }
+            nav li a img {
+                width: 24px;
+                height: 24px;
+                border-radius: 100%;
+                transform: translateX(-4px);
             }
         nav li a:hover {
             background-color: var(--overlay);
@@ -75,7 +82,4 @@ nav {
                 height: 1.5em;
                 background-color: var(--accent);
                 transform: translateY(-50%);
-            }
-            nav li a form {
-                display: none;
             }
