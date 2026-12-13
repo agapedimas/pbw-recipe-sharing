@@ -2,7 +2,9 @@
     <head th:replace="~{fragments/authentication/head.fragment :: head}"></head>
     <body>
         <div class="panel">
-            <img src="/assets/logo-wordmark.svg" alt="Mahasigma Recipe"/>
+            <a href="/">
+                <img src="/assets/logo-wordmark.svg" alt="Mahasigma Recipe"/>
+            </a>
             <th:block th:replace="${content}"></th:block>
         </div>
     </body>

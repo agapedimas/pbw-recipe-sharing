@@ -1,5 +1,16 @@
 <nav th:fragment="navigation">
-    <div class="branding">
+    <a class="brand" href="/">
         <img src="/assets/logo-wordmark.svg" alt="Mahasigma Recipe"/>
+    </a>
+    <div class="separator"></div>
+    <div class="links" id="navigationMainList">
+        <a href="/">Home</a>
+        <a href="/about">About us</a>
     </div>
+    <a href="/signin">
+        <button>
+            <span class="icon">&#xe77b;</span>
+            <span>Sign in</span>
+        </button>
+    </a>
 </nav>
