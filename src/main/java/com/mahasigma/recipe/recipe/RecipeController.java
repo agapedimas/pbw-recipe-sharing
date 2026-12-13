@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.Objects;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -47,20 +48,24 @@ public class RecipeController {
 
 
     //method untuk pagination searching sorting dan filter
-    public void assignRecipeData(Model model, String keyword, Integer categoryId,
+    public void assignRecipeData(Model model, String keyword, List<Integer> categoryIds,
             boolean ascending, int page, Integer accountId) {
+        List<Integer> safeCategoryIds = (categoryIds == null) 
+                ? List.of()
+                : categoryIds.stream().filter(Objects::nonNull).distinct().toList();
+        
         int pageSize = 16;
-        int totalRecipes = recipeRepository.count(keyword, categoryId, accountId);
+        int totalRecipes = recipeRepository.count(keyword, safeCategoryIds, accountId);
         int totalPages = (int) Math.ceil((double) totalRecipes / pageSize);
         page = totalPages < 1 ? 1 : Math.max(1, Math.min(page, totalPages));
         model.addAttribute("recipes", recipeRepository.findRecipes(
-                keyword, categoryId, accountId, ascending, page, pageSize));
+                keyword, safeCategoryIds, accountId, ascending, page, pageSize));
         model.addAttribute("keyword", keyword);
         model.addAttribute("ascending", ascending);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("totalRecipes", totalRecipes);
-        model.addAttribute("selectedCategoryId", categoryId);
+        model.addAttribute("selectedCategoryIds", safeCategoryIds);
         model.addAttribute("categories", categoryRepository.findAll());
     }
 
@@ -139,11 +144,11 @@ public class RecipeController {
     @GetMapping("/user/home")
     @PreAuthorize("hasRole('USER')")
     public String showAllRecipes(@RequestParam(defaultValue = "") String keyword,
-            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds, 
             @RequestParam(defaultValue = "true") boolean ascending,
             @RequestParam(defaultValue = "1") int page,
             Principal principal, Model model) {
-        assignRecipeData(model, keyword, categoryId, ascending, page, null);
+        assignRecipeData(model, keyword, categoryIds, ascending, page, null);
         return "pages/user/home";
     }
 
@@ -151,12 +156,12 @@ public class RecipeController {
     @GetMapping("/user/recipes")
     @PreAuthorize("hasRole('USER')")
     public String showMyRecipes(@RequestParam(defaultValue = "") String keyword,
-            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds, 
             @RequestParam(defaultValue = "true") boolean ascending,
             @RequestParam(defaultValue = "1") int page,
             Principal principal, Model model) {
         Integer accountId = currentAccount(principal).getId();
-        assignRecipeData(model, keyword, categoryId, ascending, page, accountId);
+        assignRecipeData(model, keyword, categoryIds, ascending, page, accountId);
         return "pages/user/recipes";
     }
 

@@ -5,6 +5,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.security.Principal;
+import java.util.List;
+
 import javax.imageio.ImageIO;
 
 import org.springframework.http.HttpStatus;
@@ -122,7 +124,7 @@ public class AccountController {
             return "redirect:/user/home";
         }
         
-        var recipes = recipeRepository.findRecipes(null, null, account.getId(), true, 1, 100);
+        var recipes = recipeRepository.findRecipes(null, List.of(), account.getId(), true, 1, 100);
         model.addAttribute("recipes", recipes);
         model.addAttribute(account);
         return "pages/profile";

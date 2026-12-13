@@ -14,17 +14,14 @@
                 </button>
             </a>
             <div></div>
-            <form class="filter" action="" method="get">
+            <form class="filter" th:action="@{/user/recipes}" method="get">
                 <input name="keyword" type="search" placeholder="Search" th:value="${keyword}"/>
-                <select name="categoryId">
-                    <option value="">All Categories</option>
-                    <th:block th:each="category : ${categories}">
-                        <option 
-                            th:value="${category.id}" 
-                            th:text="${category.name}"                 
-                            th:selected="${category.id == selectedCategoryId}"
-                            ></option>
-                    </th:block>
+                <select name="categoryIds" multiple>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${selectedCategoryIds != null and #lists.contains(selectedCategoryIds, category.id)}">
+                    </option>
                 </select>
                 <select name="ascending">
                     <option value="true" th:selected="${ascending == true}">Ascending</option>
@@ -48,7 +45,7 @@
     </th:block>
 
     <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
-        @{/user/recipes(keyword=${keyword}, categoryId=${selectedCategoryId}, ascending=${ascending})},
+        @{/user/recipes(keyword=${keyword}, categoryIds=${#lists.isEmpty(selectedCategoryIds) ? null : selectedCategoryIds}, ascending=${ascending})},
         ${currentPage},
         ${totalPages}
     )}"></div>
