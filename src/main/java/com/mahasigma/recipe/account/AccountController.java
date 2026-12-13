@@ -54,6 +54,7 @@ public class AccountController {
     @PostMapping("/signup")
     public String signUp(@Valid @ModelAttribute("account") Account account,
             BindingResult bindingResult, Model model) {
+                
         if (bindingResult.hasErrors()) {
             model.addAttribute("formError", "Check the account fields and password requirements.");
             return "pages/signup";
