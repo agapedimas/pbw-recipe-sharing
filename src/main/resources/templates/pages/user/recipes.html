@@ -48,7 +48,7 @@
     </th:block>
 
     <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
-        @{/user/recipes},
+        @{/user/recipes(keyword=${keyword}, categoryId=${selectedCategoryId}, ascending=${ascending})},
         ${currentPage},
         ${totalPages}
     )}"></div>
