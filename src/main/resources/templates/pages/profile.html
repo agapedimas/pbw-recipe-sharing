@@ -28,7 +28,7 @@
             <div class="text">
                 <span class="name" th:text="${account.name}"></span>
                 <span class="username" th:text="${account.username}"></span>
-                <form th:if="${account.id == accountId}" th:action="@{/signout}" method="POST">
+                <form th:if="${account.id == accountId}" th:action="@{/signout}" method="POST" onsubmit="signOut(event)">
                     <button type="submit">
                         <span class="icon">&#xf3b1;</span>
                         <span>Sign Out</span>
@@ -49,6 +49,21 @@
             </th:block> 
         </section>
     </div>
+
+    <script>
+        async function signOut(event) {
+            event.preventDefault(); 
+
+            const isOk = await showConfirmationAsync(
+                "Sign out?",
+                "You can sign in later anytime."
+            );
+
+            if (isOk) {
+                event.target.submit(); 
+            }
+        }
+    </script>
 
 </th:block>
 
