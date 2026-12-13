@@ -10,7 +10,7 @@ description = "Project for Mahasigma Recipe"
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(24)
 		// languageVersion = JavaLanguageVersion.of(25)
 	}
 }
