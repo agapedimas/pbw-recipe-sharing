@@ -17,7 +17,7 @@ public class Category {
     private String name;
     
     public void setName(String name) {
-        this.name = name == null ? null : name.trim();
+        this.name = name == null ? null : name.trim().replaceAll("\\s+", " ");
 }
 
 }

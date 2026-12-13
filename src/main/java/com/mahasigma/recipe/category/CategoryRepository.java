@@ -55,7 +55,6 @@ public class CategoryRepository {
         return res;
     }
 
-
     // Sudah pakai cascade, saat kategori dihapus, link dengan resep terhapus, tapi
     // resep tetep ada
     public int deleteById(Integer id) {
@@ -69,7 +68,7 @@ public class CategoryRepository {
     public boolean existsByNameExceptId(String name, Integer id) {
         Boolean exists = jdbcTemplate.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM category "
-                        + "WHERE id <> ? AND LOWER(TRIM(name)) = LOWER(TRIM(?)))",
+                        + "WHERE id <> ? AND LOWER(TRIM(REGEXP_REPLACE(name, '[[:space:]]+', ' ', 'g'))) = LOWER(TRIM(REGEXP_REPLACE(?, '[[:space:]]+', ' ', 'g'))))",
                 Boolean.class, id, name);
         return Boolean.TRUE.equals(exists);
     }
@@ -83,10 +82,11 @@ public class CategoryRepository {
     // Cek agar pas insert tidak ada duplikat, meskipun di db udah di set unik
     // di lower biar engga camelcase, VEGETARIAN = vegetarian
     public boolean existsByName(String name) {
-        String sql = "SELECT EXISTS (\n" + "SELECT 1\n" + "FROM category\n" + "WHERE LOWER(TRIM(name)) = LOWER(TRIM(?))\n" + ")";
+        String sql = "SELECT EXISTS (\n" + "SELECT 1\n" + "FROM category\n"
+                + "WHERE LOWER(TRIM(REGEXP_REPLACE(name, '[[:space:]]+', ' ', 'g'))) = LOWER(TRIM(REGEXP_REPLACE(?, '[[:space:]]+', ' ', 'g'))))";
 
         // return type yang diharapkan boolean, maka Boolean.class
-        boolean res = jdbcTemplate.queryForObject(sql,Boolean.class, name);
+        boolean res = jdbcTemplate.queryForObject(sql, Boolean.class, name);
 
         return res;
     }
