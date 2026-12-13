@@ -38,7 +38,7 @@
                     <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}">
                         <button type="submit" class="icon">&#xe70f;</button>
                     </a>
-                    <form th:action="@{/admin/categories/delete/{id}(id=${category.id})}" method="post">
+                    <form th:action="@{/admin/categories/delete/{id}(id=${category.id})}" method="post" onsubmit="return confirm('Are you sure you want to delete this category? Recipes using this category will not be deleted.')">
                         <button type="submit" class="icon">&#xe74d;</button>
                     </form>
                 </td>
