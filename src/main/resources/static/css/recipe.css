@@ -167,6 +167,33 @@ header .toolbar:has(h2) {
         #recipeView .content section.instructions {
             white-space: pre-wrap;
         }
+        #recipeView .content section.categories {
+        }
+            #recipeView .content section.categories ul {
+                display: flex;
+                flex-wrap: wrap;
+                list-style: none;
+                padding: 0px;
+                gap: 0.5em;
+            }
+                #recipeView .content section.categories ul li {
+                    display: grid;
+                    grid-auto-rows: max-content auto max-content;
+                    background-color: #F6F6F6;
+                    color: var(--text);
+                    padding: 0.4em 0.8em;
+                    cursor: default;
+                    transition: var(--animation-back) transform;
+                    align-items: start;
+                }
+                #recipeView .content section.categories ul li:hover {
+                    background-color: #E5E5E5;
+                }
+                #recipeView .content section.categories ul li:active {
+                    background-color: #D4D4D4;
+                    transition: var(--animation) transform;
+                    transform: scale(0.95);
+                }
 
 @media screen and (width <= 1145px) {
     #recipeView {
