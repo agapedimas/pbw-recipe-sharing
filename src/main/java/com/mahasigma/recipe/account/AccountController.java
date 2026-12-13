@@ -1,6 +1,5 @@
 package com.mahasigma.recipe.account;
 
-import java.awt.List;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
