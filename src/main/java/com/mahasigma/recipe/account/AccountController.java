@@ -155,6 +155,8 @@ public class AccountController {
             HttpSession session,
             Model model) {
         Account account = currentAccount(principal);
+
+        
         return saveProfile(profile, bindingResult, pictureFile, account, model, false, session);
     }
 
