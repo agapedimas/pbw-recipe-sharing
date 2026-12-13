@@ -38,7 +38,7 @@
     </th:block>
 
     <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
-        @{/user/recipes(keyword=${keyword}, categoryIds=${#lists.isEmpty(selectedCategoryIds) ? null : selectedCategoryIds}, ascending=${ascending})},
+        @{/user/home(keyword=${keyword}, categoryIds=${#lists.isEmpty(selectedCategoryIds) ? null : selectedCategoryIds}, ascending=${ascending})},
         ${currentPage},
         ${totalPages}
     )}"></div>
