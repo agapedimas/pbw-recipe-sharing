@@ -6,6 +6,8 @@ body:has(#aboutPage) {
     margin: 0;
     color: var(--text);
     background: var(--darkest);
+    width: 100vw;
+    overflow-x: hidden;
 }
 
 nav {

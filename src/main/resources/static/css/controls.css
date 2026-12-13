@@ -43,11 +43,21 @@ button:has(.icon) {
 button:hover { 
     border: 2px solid rgba(0,0,0,0.2);
 }
-button:active { 
+button.primary { 
+    background-color: var(--accent);
+    color: white;
+}
+button.primary:hover { 
+    background-color: var(--accent-lighter);
+    border: 2px solid rgba(0,0,0,0.2);
+}
+button:active,
+button.primary:active { 
     background: rgba(0,0,0,0.4);
     border: 2px solid transparent;
     transform: scale(var(--scale));
     transition: var(--animation) transform;
+    color: black;
 }
 button:focus-visible {
     outline: 2px solid var(--text);
@@ -130,6 +140,61 @@ label.checkbox {
         color: white;
     }
 
+
+.dialog {
+    display: grid;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: 0.3s cubic-bezier(0.1, 0.3, 0, 1) dialog-in;
+    background-color: var(--darkest);
+    color: var(--text);
+    z-index: 50;
+}
+.dialog.hidden {
+    animation: 0.2s cubic-bezier(0.7, 0, 0, 1) dialog-out;
+}
+    .dialog::before {
+        content: "";
+        display: block;
+        position: fixed;
+        inset: -50vh -50vw;
+        background: var(--darkest-blur);
+        z-index: -2;
+    }
+    .dialog::after {
+        content: "";
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: white;
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.35);
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        z-index: -1;
+    }
+    .dialog .title {
+        font-size: 1.7rem;
+        font-weight: 300;
+        line-height: 1.15;
+        padding: 20px 25px 5px;
+    }
+    .dialog .content {
+        padding: 10px 25px 20px;
+    }
+    .dialog .buttons{
+        display: grid;
+        grid-auto-flow: column;
+        gap: 10px;
+        justify-content: end;
+        grid-auto-columns: minmax(100px, 0.3fr);
+        padding: 0 25px 25px;
+    }
+
+
 @keyframes fade-in {
     from {
         opacity: 0;
@@ -138,5 +203,17 @@ label.checkbox {
 @keyframes list-in {
     from {
         transform: translateY(min(35px, 50%));
+    }
+}
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+@keyframes dialog-out {
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.05);
     }
 }

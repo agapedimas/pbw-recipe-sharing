@@ -31,7 +31,7 @@
                 <span th:text="${account.email}"></span>
                 <span th:text="${account.phone}"></span>
                 <td>
-                    <form th:action="@{/admin/accounts/{id}/delete(id=${account.id})}" method="post">
+                    <form th:action="@{/admin/accounts/{id}/delete(id=${account.id})}" method="post" onsubmit="deleteAccount(event)">
                         <button type="submit" class="icon">&#xe74d;</button>
                     </form>
                 </td>
@@ -52,6 +52,7 @@
             ${totalPages}
         )}"></div>
 
+        <script th:src="@{/js/accountManagement.js}" defer></script>
 </th:block>
 
 </html>

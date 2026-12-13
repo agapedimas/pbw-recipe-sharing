@@ -73,3 +73,16 @@ if (canvas) {
         });
     }
 }
+
+async function deleteCategory(event) {
+    event.preventDefault(); 
+
+    const isOk = await showConfirmationAsync(
+        "Are you sure you want to delete this category?",
+        "Recipes using this category will not be deleted."
+    );
+
+    if (isOk) {
+        event.target.submit(); 
+    }
+}

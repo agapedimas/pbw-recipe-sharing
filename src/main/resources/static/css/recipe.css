@@ -4,6 +4,37 @@ header .toolbar:has(h2) {
     header .toolbar h2 {
         font-weight: bold;
     }
+    header .toolbar button.select {
+        display: grid;
+        gap: 0.7em;
+        grid-auto-flow: column;
+        align-items: center;
+        outline: 0;
+        background: rgba(255,255,255,0.3);
+        color: var(--text);
+        border: 2px solid rgba(0,0,0,0.2);
+        font-family: var(--font-primary);
+        font-size: 0.9rem;
+        padding: 0.37em 0.8em;
+        border-radius: 0;
+        transform: none;
+    }
+    header .toolbar button.select:hover {
+        border: 2px solid rgba(0,0,0,0.4);
+    }
+    header .toolbar button.select:active {
+        border: 2px solid rgba(0,0,0,0.2);
+    }
+        header .toolbar button.select::after  {
+            content: "\e96e";
+            color: var(--text-description);
+            font-family: var(--font-icon);
+            font-size: 0.7em;
+        }
+
+.dialog .categories {
+    display: grid;
+}
 
 #recipeList {
     display: grid;
@@ -219,6 +250,9 @@ header .toolbar:has(h2) {
 }
     #recipeForm input {
         min-width: 0;
+    }
+    #recipeForm > button {
+        justify-self: start;
     }
     #recipeForm section {
         display: grid;

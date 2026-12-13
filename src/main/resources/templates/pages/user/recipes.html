@@ -15,19 +15,29 @@
             </a>
             <div></div>
             <form class="filter" th:action="@{/user/recipes}" method="get">
-                <input name="keyword" type="search" placeholder="Search" th:value="${keyword}"/>
-                <select name="categoryIds" multiple>
-                    <option th:each="category : ${categories}"
-                            th:value="${category.id}"
-                            th:text="${category.name}"
-                            th:selected="${selectedCategoryIds != null and #lists.contains(selectedCategoryIds, category.id)}">
-                    </option>
-                </select>
+                
+                <input name="keyword" type="search" placeholder="Search" th:value="${keyword}" />
+
+                <button type="button" class="select" id="categorySelect">
+                    <span id="categorySelectLabel">Categories</span>
+                    <div id="categoryCheckboxes" hidden>
+                        <label th:each="category : ${categories}">
+                            <label class="checkbox">
+                                <input type="checkbox" name="categoryIds" th:value="${category.id}" th:checked="${selectedCategoryIds != null and selectedCategoryIds.contains(category.id)}"/>
+                                <span class="checkmark"></span>
+                            </label>
+                            <span th:text="${category.name}">Categories</span>
+                        </label>
+                    </div>
+                </button>
+
                 <select name="ascending">
                     <option value="true" th:selected="${ascending == true}">Ascending</option>
                     <option value="false" th:selected="${ascending == false}">Descending</option>
                 </select>
+
                 <button type="submit">Apply</button>
+
             </form>
         </div>
     </header>
@@ -49,6 +59,9 @@
         ${currentPage},
         ${totalPages}
     )}"></div>
+    
+    <script src="/js/select-categories.js"></script>
+
 </th:block>
 
 </html>

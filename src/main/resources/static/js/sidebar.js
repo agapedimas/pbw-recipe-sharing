@@ -11,7 +11,8 @@ function setActiveState(navigationItems) {
         const matches = 
             itemPath === "/"
                 ? currentPath === "/"
-                : currentPath === itemPath;
+                : currentPath === itemPath
+                || currentPath.startsWith(itemPath + "/");
 
         if (matches) {
             item.classList.add("active");
