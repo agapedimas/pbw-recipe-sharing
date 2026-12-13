@@ -1,9 +1,6 @@
 const currentPath = location.pathname.replace(/\/$/, "") || "/";
 const navigationLinks = [
-    ...document.querySelectorAll("#sidebarMainList a"),
-    ...document.querySelectorAll("#sidebarCategoryList a"),
-    ...document.querySelectorAll("#sidebarAdminList a"),
-    ...document.querySelectorAll("#sidebarFooterList a")
+    ...document.querySelectorAll("#navigationMainList a")
 ];
 
 for (const link of navigationLinks) {

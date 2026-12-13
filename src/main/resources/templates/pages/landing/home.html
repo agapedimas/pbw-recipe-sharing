@@ -2,35 +2,141 @@
 <html th:replace="~{landing.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <h1>Home Default</h1>
-    <section>
-        <h2>Recommended for you</h2>
-        <li>
-            <ul>
-                <a href="/recipes/1">Isi apa lah ntar, back end yg tentuin acak</a>
-            </ul>
-            <ul>
-                <a href="/recipes/2">2</a>
-            </ul>
-            <ul>
-                <a href="/recipes/3">3</a>
-            </ul>
-        </li>
-    </section>
-    <section>
-        <h2>Must be your favorite!</h2>
-        <li>
-            <ul>
-                <a href="/recipes/1">Isi apa lah ntar, back end yg tentuin acak</a>
-            </ul>
-            <ul>
-                <a href="/recipes/2">2</a>
-            </ul>
-            <ul>
-                <a href="/recipes/3">3</a>
-            </ul>
-        </li>
-    </section>
+    <div id="landingHome">
+        <section class="hero">
+            <div class="text">
+                <h1>Good food is better when it’s shared.</h1>
+                <p>Find inspiration, save the recipes you love, and pass your own kitchen favorites along.</p>
+                <div class="actions">
+                    <a href="/signin">
+                        <button class="primary">Sign in</button>
+                    </a>
+                    <a href="/signup">
+                        <button>Create an account</button>
+                    </a>
+                </div>
+            </div>
+
+            <div class="slide-show">
+                <div class="slides">
+                    <article class="slide active">
+                        <div class="tile share">
+                            <div class="main">
+                                A little<br>
+                                taste of home.
+                            </div>
+                            <div class="caption">
+                                <b>Recipes worth passing on</b>
+                                <span>Keep family favorites and new discoveries in one place.</span>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="slide">
+                        <div class="tile discover">
+                            <div class="main">
+                                Search.<br>
+                                Explore.<br>
+                                Get cooking.
+                            </div>
+                            <div class="caption">
+                                <b>Inspiration for every table</b>
+                                <span>Explore recipes by name, description, and category.</span>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="slide">
+                        <div class="tile create">
+                            <div class="main">
+                                Add the<br>
+                                ingredients.<br>
+                                Tell the story.
+                            </div>
+                            <div class="caption">
+                                <b>Make it your own</b>
+                                <span>Add ingredients, notes, photos, and clear instructions.</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="controls">
+                    <div class="dots">
+                        <button type="button" class="active"></button>
+                        <button type="button"></button>
+                        <button type="button"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="intro">
+            <div>
+                <span class="eyebrow">A SHARED RECIPE BOOK</span>
+                <h2>Made for the joy of cooking together.</h2>
+            </div>
+            <p>Mahasigma Recipe brings home cooks together around the meals they make, the tips they learn, and the recipes they’re happy to share.</p>
+        </section>
+
+        <section class="features">
+            <article class="tile">
+                <span class="icon">&#xe8d4;</span>
+                <span class="title">Share your recipes</span>
+                <p>Write down your ingredients and steps so someone else can make it their own.</p>
+            </article>
+            <article class="tile">
+                <span class="icon">&#xe721;</span>
+                <span class="title">Find something new</span>
+                <p>Search recipes and browse categories to find an idea for your next meal.</p>
+            </article>
+            <article class="tile">
+                <span class="icon">&#xe734;</span>
+                <span class="title">Keep your collection</span>
+                <p>Edit your recipes as you go and keep your personal cookbook up to date.</p>
+            </article>
+        </section>
+
+        <section class="about">
+            <div>
+                <h2>Good recipes bring people closer.</h2>
+                <p>We’re building a welcoming place to share the everyday dishes, special traditions, and little kitchen discoveries that make food memorable.</p>
+            </div>
+            <a href="/about">
+                <button>Meet Mahasigma Recipe</button>
+            </a>
+        </section>
+
+        <footer th:replace="~{/fragments/landing/footer.fragment :: footer}"></footer>
+    </div>
+
+    <script>
+        const slides = [...document.querySelectorAll(".slide-show .slides .slide")];
+        const dots = [...document.querySelectorAll(".slide-show .controls .dots button")];
+
+        function showSlide(index) {
+            const activeIndex = (index + slides.length) % slides.length;
+            for (let i = 0; i < slides.length; i++) {
+                if (i === activeIndex)
+                    slides[i].classList.add("active");
+                else
+                    slides[i].classList.remove("active");
+            }
+
+            for (let i = 0; i < dots.length; i++) {
+                if (i === activeIndex)
+                    dots[i].classList.add("active");
+                else
+                    dots[i].classList.remove("active");
+            }
+
+            currentIndex = index;
+        }
+
+        let currentIndex = 0;
+
+        for (let i = 0; i < dots.length; i++)
+            dots[i].onclick = () => showSlide(i);
+
+        window.setInterval(() => showSlide(++currentIndex), 6000);
+    </script>
 </th:block>
 
 </html>

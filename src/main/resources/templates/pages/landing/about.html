@@ -2,8 +2,58 @@
 <html th:replace="~{landing.layout :: layout(~{::content})}">
 
 <th:block th:fragment="content">
-    <h1>About</h1>
-    <p>Hey!</p>
+    <div id="aboutPage">
+        <section class="hero">
+            <div class="text">
+                <h1>Every recipe has a story.</h1>
+                <p>Mahasigma Recipe is a shared space for the dishes, kitchen notes, and traditions people want to keep alive.</p>
+            </div>
+        </section>
+
+        <section class="story">
+            <div class="year">
+                <span class="eyebrow">OUR BEGINNING</span>
+                <strong>2026</strong>
+                <span>THE YEAR WE STARTED</span>
+            </div>
+            <div class="text">
+                <span class="eyebrow">WHY WE’RE HERE</span>
+                <h2>A good recipe deserves more than one kitchen.</h2>
+                <p>Mahasigma Recipe began in 2026 with a simple idea: recipes should be easy to write down, easy to find, and easy to share. A pinch of advice or a small change in the instructions can make a dish feel personal. We wanted a place where those details could stay with the recipe.</p>
+                <p>Now it’s a home for everyday meals, treasured favorites, and new ideas from cooks who are happy to pass them along.</p>
+            </div>
+        </section>
+
+        <section class="values">
+            <div class="values-heading">
+                <span class="eyebrow">WHAT MATTERS TO US</span>
+                <h2>Food is personal. Sharing it can be simple.</h2>
+            </div>
+            <div class="values-grid">
+                <article class="value">
+                    <span class="number">01</span>
+                    <h3>Keep the details</h3>
+                    <p>Ingredients, quantities, units, and notes help each cook make a recipe their own.</p>
+                </article>
+                <article class="value">
+                    <span class="number">02</span>
+                    <h3>Make it easy to find</h3>
+                    <p>Search and categories help good ideas find their way back to the table.</p>
+                </article>
+                <article class="value">
+                    <span class="number">03</span>
+                    <h3>Pass it along</h3>
+                    <p>A shared recipe can inspire another cook, another meal, and another story.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="closing">
+            <h2>Made around the table, shared with everyone.</h2>
+        </section>
+
+        <footer th:replace="~{/fragments/landing/footer.fragment :: footer}"></footer>
+    </div>
 </th:block>
 
 </html>
