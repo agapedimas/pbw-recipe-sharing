@@ -4,6 +4,9 @@ import com.mahasigma.recipe.account.AccountRepository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Objects;
+import java.util.Collections;
+import java.util.ArrayList;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -102,20 +105,59 @@ public class RecipeRepository {
     }
 
     public List<Recipe> findRecipes(String keyword, boolean ascending, int page, int pageSize) {
-        return findRecipes(keyword, null, null, ascending, page, pageSize);
+        return findRecipes(keyword, (List<Integer>) null, null, ascending, page, pageSize); 
     }
 
     public List<Recipe> findRecipes(String keyword, Integer categoryId,
             boolean ascending, int page, int pageSize) {
-        return findRecipes(keyword, categoryId, null, ascending, page, pageSize);
-    }
-    public List<Recipe> findRecipesByAccountId(int accountId, boolean ascending, int page, int pageSize) {
-        return findRecipes(null, null, accountId, ascending, page, pageSize);
+        return findRecipes(keyword, categoryId == null ? null : List.of(categoryId), null, ascending, page, pageSize);
     }
 
-    public List<Recipe> findRecipes(String keyword, Integer categoryId, Integer accountId,
+    public List<Recipe> findRecipes(String keyword, List<Integer> categoryIds, 
+            boolean ascending, int page, int pageSize) {
+        return findRecipes(keyword, categoryIds, null, ascending, page, pageSize);
+    }
+
+    public List<Recipe> findRecipesByAccountId(int accountId, boolean ascending, int page, int pageSize) {
+        return findRecipes(null, (List<Integer>) null, accountId, ascending, page, pageSize); 
+    }
+
+    public List<Recipe> findRecipes(String keyword, Integer categoryId, Integer accountId, 
+            boolean ascending, int page, int pageSize) {
+        return findRecipes(keyword, categoryId == null ? null : List.of(categoryId), accountId, ascending, page, pageSize);
+    }
+
+    public List<Recipe> findRecipes(String keyword, List<Integer> categoryIds, Integer accountId,
             boolean ascending, int page, int pageSize) {
         int offset = Math.max(0, (page - 1) * pageSize);
+        String pattern = "%" + (keyword == null ? "" : keyword) + "%"; 
+
+        List<Integer> validCategoryIds = (categoryIds == null) 
+                ? List.of()
+                : categoryIds.stream().filter(Objects::nonNull).distinct().toList();
+
+        List<Object> params = new ArrayList<>(); 
+        params.add(pattern);
+        params.add(pattern);
+
+        String categoryCondition = ""; 
+        if (!validCategoryIds.isEmpty()) {
+            String placeholders = String.join(", ", Collections.nCopies(validCategoryIds.size(), "?"));
+            categoryCondition = """
+                    AND (
+                        SELECT COUNT(DISTINCT rc.category_id)
+                        FROM recipe_category rc
+                        WHERE rc.recipe_id = r.id AND rc.category_id IN (%s)
+                    ) = ?
+                    """.formatted(placeholders); 
+            params.addAll(validCategoryIds);
+            params.add(validCategoryIds.size());
+        }
+        params.add(accountId); 
+        params.add(accountId);
+        params.add(pageSize);
+        params.add(offset);
+
         String sql = 
             """
                 SELECT
@@ -131,27 +173,18 @@ public class RecipeRepository {
                     (
                         LOWER(r.title) LIKE LOWER(?) OR 
                         LOWER(COALESCE(r.description, '')) LIKE LOWER(?)
-                    ) AND 
-                    (
-                        CAST(? AS INTEGER) IS NULL OR 
-                        EXISTS (
-                            SELECT 1 FROM recipe_category rc
-                            WHERE rc.recipe_id = r.id AND rc.category_id = ?
-                        )
-                    ) AND
-                    (
+                    )
+                    %s
+                    AND (
                         CAST(? AS INTEGER) IS NULL OR r.account_id = ?
                     )
                 ORDER BY 
                     r.title %s
                 LIMIT ? 
                 OFFSET ?
-            """.formatted(ascending ? "ASC" : "DESC");
+            """.formatted(categoryCondition, ascending ? "ASC" : "DESC"); 
 
-        List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe,
-                "%" + (keyword == null ? "" : keyword) + "%",
-                "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId,
-                accountId, accountId, pageSize, offset);
+        List<Recipe> recipes = jdbcTemplate.query(sql, this::mapRowToRecipe, params.toArray()); 
         recipes.forEach(this::loadRelationships);
         return recipes;
     }
@@ -245,25 +278,57 @@ public class RecipeRepository {
     }
 
     public int count(String keyword) {
-        return count(keyword, null);
+        return count(keyword, (List<Integer>) null); 
     }
 
     public int count(String keyword, Integer categoryId) {
-        return count(keyword, categoryId, null);
+        return count(keyword, categoryId == null ? null : List.of(categoryId), null); 
     }
 
-    public int count(String keyword, Integer categoryId, Integer accountId) {
-        Integer total = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM recipe r "
-                        + "WHERE (LOWER(r.title) LIKE LOWER(?) OR LOWER(COALESCE(r.description, '')) LIKE LOWER(?)) "
-                        + "AND (CAST(? AS INTEGER) IS NULL OR EXISTS ("
-                        + "SELECT 1 FROM recipe_category rc "
-                        + "WHERE rc.recipe_id = r.id AND rc.category_id = ?)) "
-                        + "AND (CAST(? AS INTEGER) IS NULL OR r.account_id = ?)",
-                Integer.class,
-                "%" + (keyword == null ? "" : keyword) + "%",
-                "%" + (keyword == null ? "" : keyword) + "%", categoryId, categoryId,
-                accountId, accountId);
+    public int count(String keyword, List<Integer> categoryIds) { 
+        return count(keyword, categoryIds, null);
+    }
+
+    public int count(String keyword, Integer categoryId, Integer accountId) { 
+        return count(keyword, categoryId == null ? null : List.of(categoryId), accountId);
+    }
+
+    public int count(String keyword, List<Integer> categoryIds, Integer accountId) { 
+        String pattern = "%" + (keyword == null ? "" : keyword) + "%"; 
+
+        List<Integer> validCategoryIds = (categoryIds == null) 
+                ? List.of()
+                : categoryIds.stream().filter(Objects::nonNull).distinct().toList();
+
+        List<Object> params = new ArrayList<>(); 
+        params.add(pattern);
+        params.add(pattern);
+
+        String categoryCondition = ""; 
+        if (!validCategoryIds.isEmpty()) {
+            String placeholders = String.join(", ", Collections.nCopies(validCategoryIds.size(), "?"));
+            categoryCondition = """
+                    AND (
+                        SELECT COUNT(DISTINCT rc.category_id)
+                        FROM recipe_category rc
+                        WHERE rc.recipe_id = r.id AND rc.category_id IN (%s)
+                    ) = ?
+                    """.formatted(placeholders); 
+            params.addAll(validCategoryIds);
+            params.add(validCategoryIds.size()); 
+        }
+
+        params.add(accountId); 
+        params.add(accountId);
+
+        String sql = """
+                SELECT COUNT(*) FROM recipe r
+                WHERE (LOWER(r.title) LIKE LOWER(?) OR LOWER(COALESCE(r.description, '')) LIKE LOWER(?))
+                %s
+                AND (CAST(? AS INTEGER) IS NULL OR r.account_id = ?)
+                """.formatted(categoryCondition); 
+
+        Integer total = jdbcTemplate.queryForObject(sql, Integer.class, params.toArray()); 
         return total == null ? 0 : total;
     }
 
