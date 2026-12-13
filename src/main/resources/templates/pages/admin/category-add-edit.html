@@ -12,7 +12,7 @@
     </header>
 
     <form id="categoryForm" th:action="${editing} ? @{/admin/categories/{id}(id=${category.id})} : @{/admin/categories}"
-          th:object="${category}" method="post">
+          th:object="${category}" method="post" onsubmit="return confirm('Are you sure you want to save this category?')">
         <section>
             <label for="name">Category name</label>
             <input id="name" type="text" th:field="*{name}" minlength="4" maxlength="255" required autofocus>
