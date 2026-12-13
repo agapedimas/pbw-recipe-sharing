@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS category (
     name VARCHAR(255) NOT NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS ategory_name_lower_key
+CREATE UNIQUE INDEX IF NOT EXISTS category_name_lower_key
     ON category (
         LOWER(TRIM(REGEXP_REPLACE(name, '[[:space:]]+', ' ', 'g')))
     );
