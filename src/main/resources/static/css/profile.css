@@ -71,6 +71,9 @@
             #profileView .card .text form {
                 margin-top: 1.5em;
             }
+    #profileView .bio {
+        white-space: pre-wrap;
+    }
     #profileView section {
         display: grid;
         gap: 10px;
