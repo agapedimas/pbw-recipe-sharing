@@ -54,10 +54,12 @@
             </section>
             <section class="categories" th:if="${recipe.categories.size() > 0}">
                 <b>Categories</b>
-                <ul th:each="category : ${recipe.categories}">
-                    <a class="link" th:href="@{|/user/recipes/category/${category.id}|}">
-                        <li th:text="${category.name}"></li>
-                    </a>
+                <ul>
+                    <th:block  th:each="category : ${recipe.categories}">
+                        <a class="link" th:href="@{|/user/recipes/category/${#strings.toLowerCase(category.name)}|}">
+                            <li th:text="${category.name}"></li>
+                        </a>
+                    </th:block>
                 </ul>
             </section>
         </div>

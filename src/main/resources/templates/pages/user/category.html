@@ -32,7 +32,7 @@
     </th:block>
     
     <div th:replace="~{fragments/dashboard/pagination.fragment :: pagination(
-        @{/user/recipes/category/{id}(id=${category.id})},
+        @{/user/recipes/category/{name}(name=${#strings.toLowerCase(category.name)})},
         ${currentPage},
         ${totalPages}
     )}"></div>
