@@ -7,14 +7,24 @@
         <div class="inputs">
             <label for="name">Full name</label>
             <input id="name" type="text" th:field="*{name}" required maxlength="255">
+            <span class="errors" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"> </span>
+            
             <label for="username">Username</label>
             <input id="username" type="text" th:field="*{username}" required maxlength="255">
+            <span class="errors" th:if="${#fields.hasErrors('username')}" th:errors="*{username}" role="alert"> </span>
+            
             <label for="email">Email</label>
             <input id="email" type="email" th:field="*{email}" required maxlength="255">
+            <span class="errors" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"> </span>
+            
+
             <label for="phone">Phone</label>
             <input id="phone" type="tel" th:field="*{phone}" required maxlength="32">
+            <span class="errors" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" role="alert"> </span>
+
             <label for="password">Password</label>
             <input id="password" type="password" th:field="*{password}" required minlength="8" maxlength="60">
+            <span class="errors" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" role="alert"> </span>
         </div>
         <div class="errors">
             <span th:if="${formError != null}" th:text="${formError}" role="alert"></span>

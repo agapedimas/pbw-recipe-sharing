@@ -56,6 +56,7 @@ public class AccountController {
     @PostMapping("/signup")
     public String signUp(@Valid @ModelAttribute("account") Account account,
             BindingResult bindingResult, Model model) {
+                
         if (bindingResult.hasErrors()) {
             model.addAttribute("formError", "Check the account fields and password requirements.");
             return "pages/signup";
@@ -156,6 +157,8 @@ public class AccountController {
             HttpSession session,
             Model model) {
         Account account = currentAccount(principal);
+
+        
         return saveProfile(profile, bindingResult, pictureFile, account, model, false, session);
     }
 
